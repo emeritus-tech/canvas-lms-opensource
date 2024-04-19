@@ -1,0 +1,23 @@
+<!-- Handling home/modules case of new modules page -->
+<% if request.path.include?('em_modules') %>
+  <% crumbs << ['Modules', "/courses/#{@context.id}/modules"] %>
+<% end %>
+
+<% if params[:layout].blank? && crumbs && crumbs[2..-1].present? %>
+  <div class="back-navigation">
+    <% course_dashboard_link = landing_dashboard_url(@context.id) ? landing_dashboard_url(@context.id) : "/courses/#{@context.id}" %>
+    <a href= "<%= course_dashboard_link %>" >
+      <span class="blueprint-icon icon-home"></span>
+    </a>
+    <% crumbs[2..-1]&.each do |crumb_ele| %>
+      <% next if crumb_ele.try(:[], 0).blank? %>
+      <% moudule_item_page = ['Pages', 'Discussions', 'Quizzes', 'Assignments'].include?(crumb_ele[0]) %>
+      <% crumb_link = crumb_ele[1] ? "#{crumb_ele[1]}" : '' %>
+      <% crumb_link = moudule_item_page ? "/courses/#{@context.id}/modules" : crumb_link  %>
+      <% crumb_label = moudule_item_page ? "Modules" : crumb_ele[0]  %>
+      /<a href="<%= crumb_link %>">
+        <span class="para--three link"><%= strict_truncate(crumb_label) %></span>
+      </a>
+    <% end %>
+  </div>
+<% end %>

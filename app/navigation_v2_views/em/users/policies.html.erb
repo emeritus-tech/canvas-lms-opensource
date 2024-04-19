@@ -1,0 +1,11 @@
+<!-- <link href="http://localhost/canvas_bp/canvas_account.css" rel="stylesheet"> -->
+<link rel="stylesheet" href="<%= canvas_account_nav_v2_css %>">
+<div class="policies_terms">
+  <h3 class="pt-policy"><%= account_more_i18n('policies_and_terms') %><h3>
+  <% @help_links.each do |link| %>
+    <a href="<%= link['url'] %>" aria-label="<%= link['subtext'] %>" title="<%= link['text'] %>" class='not_external' target='_blank'>
+      <p class="pt-privacy"><%= link['text'] %></p>
+    </a>
+  <% end %>
+</div>
+

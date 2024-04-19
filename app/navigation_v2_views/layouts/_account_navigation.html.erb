@@ -1,0 +1,154 @@
+<!-- <link rel="stylesheet" href="http://localhost/bp_modules/bp-nav.css"/> -->
+
+<div class="d-lg-flex canvas-bp-nav">
+  <div id="menu" class="nav-v2-wrapper">
+    <div class="menu-header desktop-menu d-none d-lg-flex">
+      <div class="logo">
+        <a href= "<%= account_nav_school_logo_and_my_programs_url[1] %>" >
+          <img src="<%= account_nav_school_logo_and_my_programs_url[0] %>" alt="logo" class='school-logo'>
+        </a>
+      </div>
+      <p class="header-title para--two m-b-0">
+        <% @current_user.short_name || @current_user.name %>
+      </p>
+    </div>
+
+    <div class="menu">
+      <div class="mobile-close d-lg-none" id="nav-v2-mobile-close-btn">
+        <div class="mobile-logo">
+          <span class="blueprint-icon icon-bp_1_close icon-1x"></span>
+        </div>
+      </div>
+      <ul class="accoun-nav-v2-top-ul">
+        <li>
+          <div class="menu--item">
+            <a href="<%= em_user_programs_path(@current_user.id, layout: 'nav_v2') %>" aria-label="<%= course_nav_i18n('my_programs') %>" title="<%= course_nav_i18n('my_programs') %>" class="<%= request.path.include?('programs') ? 'active' : ''%>" >
+              <div class="menu-highlight">
+                <div class="bar account-bar"></div>
+              </div>
+              <div class="menu-holder account-menu-holder">
+                <span class="blueprint-icon icon-syllabus icon-2x"></span>
+                <span class="menu-label"><%= course_nav_i18n('my_programs') %></span>
+              </div>
+            </a>
+          </div>
+        </li>
+        <li>
+          <% tab = new_account_section_tab_by_label('My Profile') %>
+          <% if tab %>
+            <div class="menu--item">
+              <a href='<%= tab[:a_tag][:href] %>?layout=nav_v2' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= account_more_i18n('my_profile') || tab[:a_tag]['aria-lable'].to_s %>" title="<%= account_more_i18n('my_profile') || tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>">
+                 <div class="menu-highlight">
+                   <div class="bar account-bar"></div>
+                 </div>
+                 <div class="menu-holder account-menu-holder">
+                    <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                    <span class="menu-label"><%= account_more_i18n('my_profile') %></span>
+                    <% if tab[:is_hidden] %>
+                       <i class="icon-off icon-off-new-nav" aria-hidden="true"></i>
+                    <% end %>
+                 </div>
+              </a>
+            </div>
+          <% end %>
+        </li>
+        <li>
+          <div class="menu--item">
+            <a href="/calendar?layout=nav_v2" aria-label="<%= account_more_i18n('calendar') %>" title="<%= account_more_i18n('calendar') %>" class="<%= request.path.include?('calendar') ? 'active' : ''%>">
+              <div class="menu-highlight">
+                <div class="bar account-bar"></div>
+              </div>
+              <div class="menu-holder account-menu-holder">
+                <span class="blueprint-icon icon-calendar icon-2x"></span>
+                <span class="menu-label"><%= account_more_i18n('calendar') %></span>
+              </div>
+            </a>
+          </div>
+        </li>
+        <li>
+          <% tab = new_account_section_tab_by_label('Notifications') %>
+          <% if tab %>
+            <div class="menu--item">
+              <a href='<%= tab[:a_tag][:href] %>?layout=nav_v2' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= account_more_i18n('notification_settings') || tab[:a_tag]['aria-lable'].to_s %>" title="<%= account_more_i18n('notification_settings') || tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>">
+                 <div class="menu-highlight">
+                   <div class="bar account-bar"></div>
+                 </div>
+                 <div class="menu-holder account-menu-holder">
+                    <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                    <!-- <span class="menu-label">Notification Settings</span> -->
+                    <span class="menu-label"><%= account_more_i18n('notification_settings') %></span>
+                    <% if tab[:is_hidden] %>
+                       <i class="icon-off icon-off-new-nav" aria-hidden="true"></i>
+                    <% end %>
+                 </div>
+              </a>
+            </div>
+          <% end %>
+        </li>
+        <li>
+          <div class="menu--item">
+            <a href="/conversations?layout=nav_v2" aria-label="<%= t('Inbox') %>" title="<%= t('Inbox') %>" class="<%= request.path.include?('conversations') ? 'active' : ''%>">
+              <div class="menu-highlight">
+                <div class="bar account-bar"></div>
+              </div>
+              <div class="menu-holder account-menu-holder">
+                <span class="blueprint-icon icon-email icon-2x"></span>
+                <span class="menu-label"><%= t('Inbox') %></span>
+                <% unread_count = @current_user.conversations.unread.count %>
+                <% if unread_count > 0 %>
+                  <span class="nav-badge announcements-badge para--four"><%= unread_count %></span>
+                <% end %>
+              </div>
+            </a>
+          </div>
+        </li>
+        <li>
+          <% tab = new_account_section_tab_by_label('Settings') %>
+          <% if tab %>
+            <div class="menu--item">
+              <a href='<%= tab[:a_tag][:href] %>?layout=nav_v2' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>">
+                 <div class="menu-highlight">
+                   <div class="bar account-bar"></div>
+                 </div>
+                 <div class="menu-holder account-menu-holder">
+                    <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                    <span class="menu-label"><%= tab[:label] %></span>
+                    <% if tab[:is_hidden] %>
+                       <i class="icon-off icon-off-new-nav" aria-hidden="true"></i>
+                    <% end %>
+                 </div>
+              </a>
+            </div>
+          <% end %>
+        </li>
+        <li>
+          <div class="menu--item">
+            <a href="<%= em_user_account_policies_path(user_id: @current_user.id, layout: 'nav_v2') %>" aria-label="<%= account_more_i18n('policies_and_terms') %>" title="<%= account_more_i18n('policies_and_terms') %>" class="<%= request.path.include?('policies') ? 'active' : ''%>">
+              <div class="menu-highlight">
+                <div class="bar account-bar"></div>
+              </div>
+              <div class="menu-holder account-menu-holder">
+                <span class="blueprint-icon icon-pages icon-2x"></span>
+                <span class="menu-label"><%= account_more_i18n('policies_and_terms') %></span>
+              </div>
+            </a>
+          </div>
+        </li>
+      </ul>
+      <ul class="account-nav-v2-bottom-ul">
+        <li>
+          <div class="menu--item">
+            <a href="<%= logout_path %>" data-method='DELETE' aria-label="<%= account_more_i18n('logout') %>">
+              <div class="menu-highlight">
+                <div class="bar account-bar"></div>
+              </div>
+              <div class="menu-holder account-menu-holder">
+                <span class="blueprint-icon icon-logout icon-2x"></span>
+                <span class="menu-label"><%= account_more_i18n('logout') %></span>
+              </div>
+            </a>
+          </div>
+        </li>
+    </div>
+  </div>
+</div>

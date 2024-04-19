@@ -192,6 +192,7 @@ export function loadDocPreview($container, options) {
         iframe.setAttribute('src', googleDocPreviewUrl)
         iframe.setAttribute('height', opts.height)
         iframe.setAttribute('width', '100%')
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin')
         $container.appendChild(iframe)
       }
     }

@@ -1,0 +1,60 @@
+pt:
+  course_nav:
+    account_and_more: "Conta e mais"
+    my_programs: "Meus programas"
+    live_sessions: "Sessões ao vivo"
+    notification_settings: "Configurações de notificação"
+
+  account_more:
+    logout: "Sair"
+
+    my_profile: "Meu perfil"
+    my_profile_description: |
+      Compartilhe informações básicas sobre você para que seus colegas de turma e os líderes do programa possam conhecê-lo(a) melhor.
+
+    calendar: "Calendário"
+    calendar_description: |
+      Veja todos os prazos e eventos dos seus cursos. Você também pode sincronizar este calendário com seus aplicativos pessoais, como Google Agenda ou Outlook.
+
+    notification_settings: "Configurações de notificação"
+    notification_settings_description: |
+      Escolha como deseja receber atualizações sobre prazos, anúncios, discussões e muito mais.
+
+    inbox: "Caixa de entrada"
+    inbox_description: |
+      Envie e receba mensagens diretamente no Canvas com seus colegas ou líderes do programa.
+
+    payment_and_invoice: "Pagamentos e faturas"
+    payment_and_invoice_description: |
+      Acesse os detalhes do seu plano de pagamento, datas de vencimento e recibos.
+
+    settings: "Configurações"
+    settings_description: |
+      Atualize seus dados pessoais, como fuso horário, pronomes ou preferências de idioma.
+
+    policies_and_terms: "Políticas e termos"
+    policies_and_terms_description: |
+      Leia nossa política de privacidade, termos de serviço e outros documentos.
+
+  my_programs:
+    active_programs: "Programas ativos"
+    completed_programs: "Programas concluídos"
+    in_progress: "Em andamento"
+    starting_soon: "Prestes a começar"
+    starts_on: "Início em %{date}"
+    go_to_program: "Ir para o programa"
+
+    course_ended: "Curso finalizado"
+    failed: "Você não foi aprovado"
+    passed: "Você foi aprovado"
+    pending: "Notas pendentes"
+
+    program_not_accessible: "Este programa não está mais acessível"
+    no_completed_programs: "Você ainda não tem programas concluídos"
+    no_active_programs: "Você ainda não tem programas ativos"
+
+  module_nav:
+    missing: "Ausente"
+    required: "Obrigatório"
+    points: "%{points} Pontos"
+    course_outline: 'Conteúdo do curso'

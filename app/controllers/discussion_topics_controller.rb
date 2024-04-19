@@ -254,6 +254,7 @@ class DiscussionTopicsController < ApplicationController
   include SubmittableHelper
   include K5Mode
   include DiscussionTopicsHelper
+  include EmMetadataHelper
 
   ANONYMOUS_STATES = ["full_anonymity", "partial_anonymity"].freeze
 
@@ -703,6 +704,7 @@ class DiscussionTopicsController < ApplicationController
 
   def show
     @topic = @context.all_discussion_topics.find(params[:id])
+    # @topic.message = description_via_api(@topic)
     # we still need the lock info even if the current user policies unlock the topic. check the policies manually later if you need to override the lockout.
     @locked = @topic.locked_for?(@current_user, check_policies: true, deep_check_if_needed: true)
 
@@ -1468,7 +1470,10 @@ class DiscussionTopicsController < ApplicationController
     @topic.content_being_saved_by(@current_user)
 
     if discussion_topic_hash.key?(:message)
-      discussion_topic_hash[:message] = process_incoming_html_content(discussion_topic_hash[:message])
+      # Disabling host url cleanup in announcement html, links will only be cleaned up if disable_announcement_link_cleanup set to false
+      unless Setting.find_by(name: 'disable_announcement_link_cleanup')&.value.eql?('true') && @topic.type.eql?('Announcement')
+        discussion_topic_hash[:message] = process_incoming_html_content(discussion_topic_hash[:message])
+      end
     end
 
     prefer_assignment_availability_dates(discussion_topic_hash)

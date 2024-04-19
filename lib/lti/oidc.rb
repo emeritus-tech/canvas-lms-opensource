@@ -27,6 +27,8 @@ module Lti::Oidc
     return current_domain if Rails.env.development? || Rails.env.test?
 
     iss = CanvasSecurity.config["lti_iss"] || current_domain
+    # TODO - IF LTI Needs with multi domain
+    # iss = current_domain
     return iss unless /^https?:/.match?(iss)
 
     URI(iss)&.host

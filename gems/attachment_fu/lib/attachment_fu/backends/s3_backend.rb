@@ -217,9 +217,13 @@ module AttachmentFu # :nodoc:
       def full_filename(thumbnail = nil)
         # the old AWS::S3 gem would not encode +'s, causing S3 to interpret
         # them as spaces. Continue that behavior.
-        basename = thumbnail_name_for(thumbnail) || ""
-        basename = basename.tr("+", " ")
-        File.join(base_path, basename)
+        basename = (thumbnail_name_for(thumbnail) || "").tr("+", " ")
+        if attachment_path_id.present?
+          file_path_new = ("%08d" % attachment_path_id).scan(/..../).join('/') + '/' + basename
+          File.join(self.attachment_options[:path_prefix].to_s, file_path_new).to_s
+        else
+          File.join(base_path, basename)
+        end
       end
 
       def s3object(thumbnail = nil)
@@ -311,6 +315,7 @@ module AttachmentFu # :nodoc:
             acl: attachment_options[:s3_access]
           }
           options.merge!(attachment_options.slice(:cache_control, :expires, :metadata))
+          options.delete(:acl) if gcs_storage?
           if temp_path
             s3object.upload_file(temp_path, options)
           else

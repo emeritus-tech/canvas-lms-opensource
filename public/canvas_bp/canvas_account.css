@@ -1,0 +1,9 @@
+/**
+ * Fork baseline: account / policies pages under nav v2 (canvas_account_nav_v2_css).
+ * Reuses .canvas-bp-nav / .nav-v2-wrapper structure from _account_navigation.html.erb.
+ */
+
+.canvas-bp-nav .accoun-nav-v2-top-ul .menu--item a {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}

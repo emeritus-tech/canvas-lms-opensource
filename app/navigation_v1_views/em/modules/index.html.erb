@@ -1,0 +1,78 @@
+<link rel="stylesheet" href="<%= new_modules_css %>" >
+
+<style>
+  .ic-app-nav-toggle-and-crumbs {
+    position: fixed;
+    z-index: 9999999;
+    background: white;
+    width: 90%;
+    margin:0px !important;
+  }
+
+  #left-side{
+    top: 40px;
+  }
+
+  #not_right_side{
+    position: relative;
+    top: 75px;
+  }
+
+</style>
+
+<div class="wrapper new-modules-wrapper">
+  <section class="m-b-30">
+    <h4>Modules</h4>
+    <div class='bp-tb module-overview'>
+      <table>
+        <tbody class="navigation">
+          <% @modules['data'].each do |module_item| %>
+            <% klass = module_item['state'].eql?('locked') ? 'gray-lighter-background-color' : 'tr_module_unlocked' %>
+            <tr class= "<%= klass %>" >
+              <td>
+                <% if module_item['state'].eql?('locked') %>
+                  <span class='form-label-sm'> <%= module_item['name'] %></span>
+                <%else%>
+                  <% style = "padding-bottom: 4px !important" if module_item['currentModule'] %>
+                  <%= link_to module_item['name'], em_course_module_path(id: module_item['id']), class: "form-label-sm module-item-link", style: style %>
+                <%end%>
+                <% if module_item['state'].eql?('locked') %>
+                  <% if module_item['displayUnlockAt'].present? %>
+                    <span class="para--three display--inline-block p-a-0">Unlock on <%= module_item['displayUnlockAt'] %></span>
+                  <% end %>
+                  <% if module_item['prerequisiteModuleDetails'].present? %>
+                    <span class="prerequisites"><span class="form-label-sm">Prerequisites: </span><%= module_item['prerequisiteModuleDetails']&.map { |prerequisite| prerequisite['name'] }&.to_sentence %>
+                    </span>
+                  <% end %>
+                  <% if module_item['currentModule'] %>
+                    <button class="chip display--inline-block p-a-0 primary-light-background-color primary-dark-color">
+                      <span class="chip__value display--inline-block">Current Module</span>
+                    </button>
+                  <% end %>
+                <% elsif module_item['currentModule'] %>
+                  <button class="chip display--inline-block p-a-0 primary-light-background-color primary-dark-color", style="margin-bottom: 24px;">
+                    <span class="chip__value display--inline-block">Current Module</span>
+                  </button>
+                <% end %>
+              </td>
+              <td>
+                <% if module_item['state'].eql?('locked')  %>
+                  <span class="blueprint-icon icon-locked icon-2x"></span>
+                <% elsif module_item['completed'] %>
+                  <span class="blueprint-icon icon-checkmark icon-2x"></span>
+                <% elsif module_item['totalItemsCount'] %>
+                    <%= module_item['completedItemsCount'] %>/<%= module_item['totalItemsCount'] %>
+                <% end %>
+              </td>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    ENV.FEATURES['new_modules_enabled'] = <%= new_modules_enabled?(@context.id) %>
+  });
+</script>

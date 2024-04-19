@@ -19,6 +19,7 @@
 #
 
 class Message < ActiveRecord::Base
+  include AnnouncementMessage
   # Included modules
   include Rails.application.routes.url_helpers
 

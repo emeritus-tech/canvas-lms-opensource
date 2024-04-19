@@ -80,6 +80,7 @@ Pseudonym.prototype.errorMap = function (policy) {
       too_long: I18n.t('errors.too_long', "Can't exceed %{max} characters", {
         max: 255,
       }),
+      invalid_password:  I18n.t("errors.invalid_password", "Password must be at least 8 characters long and must contain at least one uppercase letter, one lowercase letter, one special character (i.e., ! @ # $ & *), and one number."),
     },
     password_confirmation: {
       confirmation: I18n.t('errors.mismatch', "Doesn't match"),

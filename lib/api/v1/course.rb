@@ -171,6 +171,12 @@ module Api::V1::Course
       hash["grading_scheme"] = course.grading_standard_or_default.data if includes.include?("grading_scheme")
       hash["restrict_quantitative_data"] = course.restrict_quantitative_data?(user) if includes.include?("restrict_quantitative_data")
 
+      # TODO - Remove post migration run
+      if Em::Metadatum.table_exists?
+        em_metadata = Em::Metadatum.select(:metadata, :id).context_metadata(course)
+        hash.merge!({ metadata: em_metadata.metadata }) if em_metadata
+      end
+
       # return hash from the block for additional processing in Api::V1::CourseJson
       hash
     end

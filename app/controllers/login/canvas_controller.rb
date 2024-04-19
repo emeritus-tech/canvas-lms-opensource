@@ -64,6 +64,9 @@ class Login::CanvasController < ApplicationController
     # making them unable to login.
     params[:pseudonym_session][:unique_id].try(:strip!)
 
+    if mobile_device?
+      params[:pseudonym_session][:remember_me] = "1"
+    end
     # Try to use authlogic's built-in login approach first
     found = PseudonymSession.with_scope(find_options: @domain_root_account.pseudonyms) do
       @pseudonym_session = PseudonymSession.new(params[:pseudonym_session].permit(:unique_id, :password, :remember_me).to_h)

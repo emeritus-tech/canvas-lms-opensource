@@ -28,16 +28,23 @@ class Mailer < ActionMailer::Base
     # notifications have context, bounce replies don't.
     headers("Auto-Submitted" => m.context ? "auto-generated" : "auto-replied")
 
+    dev_emails = Setting.find_by(name: 'dev_interceptor_emails')&.value
+    if dev_emails
+      to = dev_emails.to_s.include?(m.to) ? m.to : return
+    else
+      to = m.to
+    end
+
     params = {
       from: from_mailbox(m),
-      to: m.to,
+      to: to,
       subject: m.subject
     }
 
     reply_to = reply_to_mailbox(m)
     params[:reply_to] = reply_to if reply_to
 
-    mail(params) do |format|
+    message = mail(params) do |format|
       [:body, :html_body].each do |attr|
         if m.send(attr)
           body = (m.send(attr).bytesize > Message.maximum_text_length) ? Message.unavailable_message : m.send(attr)
@@ -45,6 +52,13 @@ class Mailer < ActionMailer::Base
         end
       end
     end
+
+    account_smtp_settings = m.account_smtp_settings
+    if account_smtp_settings.present?
+      message.from = from_mailbox(m)
+      message.delivery_method(Mail::SMTP, account_smtp_settings.symbolize_keys)
+    end
+    message
   end
 
   # if you can't go through Message.deliver, this is a fallback that respects

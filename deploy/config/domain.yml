@@ -1,0 +1,8 @@
+production:
+  domain: <%= ENV.fetch('CANVAS_DOMAIN', "canvas.docker") %>
+
+test:
+  domain: <%= ENV.fetch('CANVAS_DOMAIN', "localhost") %>
+
+development:
+  domain: <%= ENV.fetch('CANVAS_DOMAIN', "canvas.docker") %>

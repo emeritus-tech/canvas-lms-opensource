@@ -133,7 +133,7 @@ class FilesController < ApplicationController
   # brand-config-uploaded JS to work
   # verify_authenticity_token is manually-invoked where @context is not
   # an Account in show_relative
-  protect_from_forgery except: [:api_capture, :show_relative], with: :exception
+  protect_from_forgery except: [:api_capture, :show_relative, :show], with: :exception
 
   before_action :require_user, only: :create_pending
   before_action :require_context, except: %i[
@@ -1163,6 +1163,15 @@ class FilesController < ApplicationController
     else
       @attachment.file_state = "available"
       @attachment.save!
+
+      is_docx = [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/x-docx"
+      ].include?(@attachment.mimetype)
+
+      if is_docx && File.file?(@attachment.full_filename) && @attachment.size != File.size(@attachment.full_filename)
+        head :bad_request and return
+      end
     end
     @attachment.handle_duplicates(infer_on_duplicate(params))
 

@@ -1,0 +1,67 @@
+# See doc/docker/README.md or https://github.com/instructure/canvas-lms/tree/master/doc/docker
+version: '2.3'
+services:
+  jobs: &BASE
+    extra_hosts:
+      - "localhost:host-gateway"
+      - "host.docker.internal:host-gateway"
+    mem_limit: 8g
+    mem_reservation: 1g
+    env_file:
+      - ./.deploy.env.staging
+    volumes:
+      - ${SHARED_DIR}/brandable_css_brands:/usr/src/app/app/stylesheets/brandable_css_brands
+      - ${SHARED_DIR}/canvas-media/es:/usr/src/app/packages/canvas-media/es
+      - ${SHARED_DIR}/canvas-media/lib:/usr/src/app/packages/canvas-media/lib
+      - ${SHARED_DIR}/canvas-media/node_modules:/usr/src/app/packages/canvas-media/node_modules
+      - ${SHARED_DIR}/canvas-planner/node_modules:/usr/src/app/packages/canvas-planner/node_modules
+      - ${SHARED_DIR}/canvas-planner/lib:/usr/src/app/packages/canvas-planner/lib
+      - ${SHARED_DIR}/jest-moxios-utils/node_modules:/usr/src/app/packages/jest-moxios-utils/node_modules
+      - ${SHARED_DIR}/js-utils/es:/usr/src/app/packages/js-utils/es
+      - ${SHARED_DIR}/js-utils/lib:/usr/src/app/packages/js-utils/lib
+      - ${SHARED_DIR}/js-utils/node_modules:/usr/src/app/packages/js-utils/node_modules
+      - ${SHARED_DIR}/k5uploader/es:/usr/src/app/packages/k5uploader/es
+      - ${SHARED_DIR}/k5uploader/lib:/usr/src/app/packages/k5uploader/lib
+      - ${SHARED_DIR}/k5uploader/node_modules:/usr/src/app/packages/k5uploader/node_modules
+      - ${SHARED_DIR}/locales:/usr/src/app/config/locales/generated
+      - ${SHARED_DIR}/old-copy-of-react-14-yarn.lock/node_modules:/usr/src/app/packages/old-copy-of-react-14-that-is-just-here-so-if-analytics-is-checked-out-it-doesnt-change-yarn.lock/node_modules
+      - ${SHARED_DIR}/pacts:/usr/src/app/pacts
+      - ${SHARED_DIR}/reports:/usr/src/app/reports
+      - ${SHARED_DIR}/styleguide:/usr/src/app/app/views/info
+      - ${SHARED_DIR}/translations:/usr/src/app/public/javascripts/translations
+      - ${SHARED_DIR}/yardoc:/usr/src/app/.yardoc
+      - ${SHARED_DIR}/yarn-cache:/home/docker/.cache/yarn
+      - ${SHARED_DIR}/files:/usr/src/app/data/files
+      - ${SHARED_DIR}/log:/usr/src/app/log
+      - ${SHARED_DIR}/public/dist/:/usr/src/app/public/dist
+      - ${SHARED_DIR}/node_modules/:/usr/src/app/node_modules
+      - ${SSL_CERT_FILE}:/usr/src/certs/${APP_DOMAIN}.crt
+      - ${SSL_CERT_KEY}:/usr/src/certs/${APP_DOMAIN}.key
+  web:
+    <<: *BASE
+    image: ${CANVAS_DOCKER_IMAGE}
+    ports:
+      - ${CANVAS_HTTP_PORT}:80
+  jobs:
+    <<: *BASE
+    image: ${CANVAS_DOCKER_IMAGE}
+    command: bundle exec script/delayed_job run
+
+  canvasrceapi:
+    image: ${CANVAS_RCE_DOCKER_IMAGE}
+    ports:
+      - ${RICH_CONTENT_SERVICE_PORT}:80
+    environment:
+      HTTP_PROTOCOL_OVERRIDE: "https"
+      PASSENGER_MIN_INSTANCES: 2
+      PASSENGER_MAX_POOL_SIZE: 6
+      NGINX_WORKER_CONNECTIONS: 2048
+      STATSD_HOST: 127.0.0.1
+      STATSD_PORT: 8125
+      ECOSYSTEM_KEY: ${ECOSYSTEM_KEY}
+      ECOSYSTEM_SECRET: ${ECOSYSTEM_SECRET}
+      CIPHER_PASSWORD: TEMP_PASSWORD
+      NODE_ENV: production
+      NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED}
+      RCE_API_HOST: ${RICH_CONTENT_SERVICE_HOST}
+    init: true

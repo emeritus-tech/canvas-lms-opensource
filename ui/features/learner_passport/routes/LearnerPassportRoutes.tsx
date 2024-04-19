@@ -281,7 +281,7 @@ export const LearnerPassportRoutes = (
         />
       </Route>
     </Route>
-    {ENV.FEATURES.learner_passport_r2 ? (
+    {window?.ENV?.FEATURES?.learner_passport_r2 ? (
       <Route path="admin" lazy={() => import('../pages/admin/AdminLayout')}>
         <Route path="" element={<Navigate to="pathways" replace={true} />} />
         <Route path="pathways">

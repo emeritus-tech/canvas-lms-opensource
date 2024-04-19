@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with this program. If not, see <http://www.gnu.org/licenses/>.
 %>
-
+<link rel="stylesheet" href='<%= new_assignment_show_override_css %>' />
 <style>
   #right-side-wrapper {
     height: 100%;
@@ -148,6 +148,9 @@
       </div>
     </div>
     <%= render "student_assignment_overview" %>
+    <% if enabled_new_assignment_show?(@assignment) && @current_user_submission %>
+      <%= render partial: "em_shared_views/assignment_show_submitted" %>
+    <% end %>
   <% end %>
 
   <div class="clear"></div>
@@ -257,7 +260,6 @@
     <% end %>
 
     <div class="course_id" style="display: none;"><%= @context.id if @context && @context.is_a?(Course) %></div>
-
   <% end %>
 
   <div style="display: none;">
@@ -274,3 +276,6 @@
 <% end %>
 
 <%= render partial: "shared/rubrics_component" %>
+<script>
+  ENV.FEATURES['assignment_show_v2'] = <%= enabled_new_assignment_show?(@assignment) && @current_user_submission.blank? %>
+</script>

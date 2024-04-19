@@ -1,0 +1,27 @@
+<% if @current_user_submission.late? %>
+  <% submitted_at = "#{datetime_string(@current_user_submission.submitted_at)} (late)" %>
+  <% grading_deadline = @current_user_submission.submitted_at.present? ? @current_user_submission.submitted_at + 14.days : nil %>
+<% else %>
+  <% submitted_at = datetime_string(@current_user_submission.submitted_at) %>
+  <% grading_deadline = @assignment.due_at.present? ? @assignment.due_at + 7.days : nil %>
+<% end %>
+<div class="assignment--wrapper">
+  <section>
+    <div class="assignment--header-div assignment-confirmation-box">
+      <h5 class="assignment--submission--h5">Your Assignment Submission</h5>
+      <div class="assignment--submission--tick">
+        <div class="svg-wrapper">
+          <%= render partial: "em_shared_views/assignment_show_submitted_svg" %>
+        </div>
+        <div class="text-wrapper">
+          <p class="assignment--submission--suceess">Assignment successfully submitted.</p>
+          <% if grading_deadline %>
+            <p class="assignment--submission--suceess--subtext">You will receive grading by <%= grading_deadline.strftime("%d %b %Y") %>.</p>
+          <% end %>
+        </div>
+      </div>
+      <div class="new-assignment-show--attempt-button", style="margin: 5px 0px;">
+        <% assignment_submission_button(@assignment, @current_user, @current_user_submission, @first_annotation_submission) %>
+      </div>
+  </section>
+</div>

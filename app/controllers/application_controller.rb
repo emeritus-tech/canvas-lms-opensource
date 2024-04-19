@@ -35,6 +35,7 @@ class ApplicationController < ActionController::Base
   include FullStoryHelper
   include ObserverEnrollmentsHelper
   include LtiLaunchDebugLoggerHelper
+  include NewUiHelper
 
   helper :all
 
@@ -99,6 +100,24 @@ class ApplicationController < ActionController::Base
   after_action :set_response_headers
   after_action :update_enrollment_last_activity_at
   set_callback :html_render, :after, :add_csp_for_root
+
+  helper_method :mobile_device?
+  before_action :switch_views
+
+  def switch_views
+    context = api_find(Course, params[:course_id].presence || params[:id].presence) rescue nil
+    # if (!api_request? && context && context.is_a?(Course) && new_course_nav_enabled?(context.id) || params[:new_layout] == 'true')
+    if navigation_v2_enabled?(context)
+      prepend_view_path Rails.root.join('app', 'navigation_v2_views')
+      append_view_path Rails.root.join('app', 'views')
+    elsif !api_request? && context && context.is_a?(Course) && new_course_nav_enabled?(context.id)
+      prepend_view_path Rails.root.join('app', 'navigation_v1_views')
+      append_view_path Rails.root.join('app', 'views')
+    end
+  rescue StandardError => e
+    Rails.logger.error "Exception in new ApplicationController#switch_views #{e.message} \n #{e.backtrace}"
+    redirect_to root_url(fallback: true)
+  end
 
   class << self
     def instance_id
@@ -290,7 +309,7 @@ class ApplicationController < ActionController::Base
         @js_env[:FEATURES] = cached_features.merge(
           canvas_k6_theme: @context.try(:feature_enabled?, :canvas_k6_theme)
         )
-        @js_env[:current_user] = @current_user ? Rails.cache.fetch(["user_display_json", @current_user].cache_key, expires_in: 1.hour) { user_display_json(@current_user, :profile, [:avatar_is_fallback]) } : {}
+        @js_env[:current_user] = user_display_json(@current_user, :profile, [:avatar_is_fallback]) #@current_user ? Rails.cache.fetch(["user_display_json", @current_user].cache_key, expires_in: 1.hour) { user_display_json(@current_user, :profile, [:avatar_is_fallback]) } : {}
         @js_env[:current_user_is_admin] = @context.account_membership_allows(@current_user) if @context.is_a?(Course)
         @js_env[:page_view_update_url] = page_view_path(@page_view.id, page_view_token: @page_view.token) if @page_view
         @js_env[:IS_LARGE_ROSTER] = true if !@js_env[:IS_LARGE_ROSTER] && @context.respond_to?(:large_roster?) && @context.large_roster?
@@ -380,6 +399,8 @@ class ApplicationController < ActionController::Base
     mobile_offline_mode
     react_discussions_post
     instui_nav
+    learner_passport
+    learner_passport_r2
   ].freeze
   JS_ENV_BRAND_ACCOUNT_FEATURES = [
     :embedded_release_notes
@@ -863,6 +884,7 @@ class ApplicationController < ActionController::Base
 
   # retrieves the root account for the given domain
   def load_account
+    # Rails.logger.level = Logger.const_get('INFO')
     @domain_root_account = request.env["canvas.domain_root_account"] || LoadAccount.default_domain_root_account
     @files_domain = request.host_with_port != HostUrl.context_host(@domain_root_account) && HostUrl.is_file_host?(request.host_with_port)
     @domain_root_account

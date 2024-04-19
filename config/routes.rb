@@ -25,6 +25,15 @@ Dir[Rails.root.join("{gems,vendor}/plugins/*/config/pre_routes.rb")].each do |pr
 end
 
 CanvasRails::Application.routes.draw do
+  # Custom routes overlay: config/routes/em.rb (drawn as :em)
+  @set.draw_paths << Rails.root.join("config/routes")
+  # Rendering em module specific routes config/routes/em.rb
+  # skip_em_routes is used while generating api docs via SKIP_EM_ROUTES=true bundle exec rake doc:api
+  skip_em_routes = ENV['SKIP_EM_ROUTES'].to_s.downcase.in?(%w[1 true yes])
+  unless skip_em_routes
+    draw(:em)
+  end
+
   post "/api/graphql", to: "graphql#execute"
   post "/api/graphql/subgraph", to: "graphql#subgraph_execute"
   # The subgraph endpoint is for use only with the federated API Gateway. See

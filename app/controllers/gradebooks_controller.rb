@@ -45,6 +45,11 @@ class GradebooksController < ApplicationController
   MAX_POST_GRADES_TOOLS = 10
 
   def grade_summary
+    # Checking if /grades should redirect to gradebook LTI for students
+    if redirect_to_gradebook_lti?(@context.id)
+      return redirect_to gradebook_lti_url(params[:course_id])
+    end
+
     set_current_grading_period if grading_periods?
     @presenter = grade_summary_presenter
     student_enrollment = @presenter.student_enrollment

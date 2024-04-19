@@ -120,8 +120,18 @@ module Canvas::OAuth
       if provider.authorized_token?(current_user, real_user:)
         final_redirect(controller, final_redirect_params(controller.session[:oauth2], current_user, real_user))
       else
-        controller.oauth2_auth_confirm_url
+        if skip_prompt_for_host?(provider)
+          # skipping prompt for whitelisted hosts via settings
+          final_redirect(controller, final_redirect_params(controller.session[:oauth2], current_user, real_user, remember_access: "1"))
+        else
+          controller.oauth2_auth_confirm_url
+        end
       end
+    end
+
+    # skipping prompt for whitelisted hosts via settings
+    def self.skip_prompt_for_host?(provider)
+      Setting.find_by(name: 'auth2_skip_prompt_hosts')&.value&.split(',')&.any?{ |host| provider.redirect_uri.include?(host) }
     end
 
     def self.final_redirect_params(oauth_session, current_user, real_user = nil, options = {})

@@ -108,7 +108,27 @@ class TabsController < ApplicationController
   def index
     GuardRail.activate(:secondary) do
       if @context.grants_right?(@current_user, session, :read)
-        render json: tabs_available_json(@context, @current_user, session)
+        tabs = tabs_available_json(@context, @current_user, session)
+        if @context.is_a?(Course) && rename_home_menu_in_mobile_nav?(@context)
+          tabs = tabs.map do |tab|
+            if tab_label_in_english(tab['label']) == 'Home' && tab['html_url'].exclude?('external_tools')
+              tab['html_url'] = "#{tab['html_url']}?default_home=false"
+            end
+            tab
+          end
+
+        end
+        # Hiding grades link (non LTI) for students if gradebook LTI is enabled
+        if @context.is_a?(Course) && enabled_gradebook_lti?(@context.id) && !non_student_enrollment? && gradebook_lti_url(@context.id)
+          tabs = tabs.reject{ |tab| tab_label_in_english(tab['label']) == 'Grades' && tab['html_url'].exclude?('external_tool') }
+        end
+
+        # Checking enabled_gradebook_lti for course and Hiding grades for all non student roles
+        if @context.is_a?(Course) && enabled_gradebook_lti?(@context.id) && hide_grades_link_for_non_students?
+          tabs = tabs.reject{ |tab| tab['label'] == gb_feature.feature_value(:gradebook_lti_name) && tab['html_url'].include?('external_tool')  }
+        end
+
+        render json: tabs
       else
         raise ActiveRecord::RecordNotFound
       end

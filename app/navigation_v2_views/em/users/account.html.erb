@@ -1,0 +1,94 @@
+<!-- <link href="http://localhost/canvas_bp/canvas_account.css" rel="stylesheet"> -->
+<link rel="stylesheet" href="<%= canvas_account_nav_v2_css %>">
+<% link_target = mobile_device? ? nil : 'nav_v2_tile_tab'  %>
+<div id="canvas-account-wrap">
+  <h1 class="acc-page-title medium-text-1 m-b-0"><%= course_nav_i18n('account_and_more') %> </h1>
+  <a href="<%= logout_path %>" data-method='DELETE' aria-label="<%= account_more_i18n('logout')%>" title= "<%= account_more_i18n('logout') %>" class='acc-logout-btn btn btn--mid btn--white'>
+    <%= account_more_i18n('logout') %>
+  </a>
+
+  <div class="box-wrap d-flex flex-wrap item--center">
+    <% tab = new_account_section_tab_by_label('My Profile') %>
+    <% if tab %>
+      <div class="box" id='account-profile-box-container'>
+        <a href='<%= tab[:a_tag][:href] %>?layout=nav_v2' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= account_more_i18n('my_profile') %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" target="<%= link_target %>">
+          <div class="inner-box">
+            <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('my_profile') %></p>
+            <p class="para--three m-b-0 box-desc">
+              <%= account_more_i18n('my_profile_description') %>
+            </p>
+            <span><br></span>
+          </div>
+          </a>
+      </div>
+    <% end %>
+    <div class="box" id='account-calendar-box-container'>
+      <a href="/calendar?layout=nav_v2" aria-label="<%= account_more_i18n('calendar') %>" title="<%= account_more_i18n('calendar') %>" target="<%= link_target %>">
+        <div class="inner-box">
+          <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('calendar') %></p>
+          <p class="para--three m-b-0 box-desc">
+            <%= account_more_i18n('calendar_description') %>
+          </p>
+        </div>
+      </a>
+    </div>
+    <div class="box" id='account-notifications-box-container'>
+     <a href="/profile/communication?layout=nav_v2" title="<%= account_more_i18n('notification_settings') %>" aria-label="<%= account_more_i18n('notification_settings') %>" target="<%= link_target %>">
+        <div class="inner-box">
+          <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('notification_settings') %></p>
+          <p class="para--three m-b-0 box-desc">
+            <%= account_more_i18n('notification_settings_description') %>
+          </p>
+          <span><br></span>
+        </div>
+      </a>
+    </div>
+    <div class="box" id='account-inbox-box-container'>
+      <a href="/conversations?layout=nav_v2" aria-label="<%= account_more_i18n('inbox') %>" title="<%= account_more_i18n('inbox') %>" target="<%= link_target %>">
+        <div class="inner-box">
+          <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('inbox') %></p>
+          <p class="para--three m-b-0 box-desc">
+            <%= account_more_i18n('inbox_description') %>
+          </p>
+          <span><br></span>
+        </div>
+      </a>
+    </div>
+    <div class="box" id='account-payments-box-container'>
+      <a href="#" aria-label="<%= account_more_i18n('payment_and_invoice') %>" title="<%= account_more_i18n('payment_and_invoice')%>" target="<%= link_target %>">
+        <div class="inner-box">
+          <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('payment_and_invoice') %></p>
+          <p class="para--three m-b-0 box-desc">
+            <%= account_more_i18n('payment_and_invoice_description') %>
+          </p>
+          <span><br></span>
+        </div>
+      </a>
+    </div>
+    <% tab = new_account_section_tab_by_label('Settings') %>
+    <% if tab %>
+      <div class="box" id='account-settings-box-container'>
+        <a href='<%= tab[:a_tag][:href] %>?layout=nav_v2' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= account_more_i18n('settings') %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" target="<%= link_target %>">
+          <div class="inner-box">
+            <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('settings') %></p>
+            <p class="para--three m-b-0 box-desc">
+              <%= account_more_i18n('settings_description') %>
+            </p>
+            <span><br></span>
+          </div>
+        </a>
+      </div>
+    <% end %>
+    <div class="box" id='account-policies-box-container' >
+      <a href="<%= em_user_account_policies_path(user_id: @current_user.id, layout: 'nav_v2') %>" aria-label="<%= account_more_i18n('policies_and_terms') %>" title="<%= account_more_i18n('policies_and_terms') %>" target="<%= link_target %>">
+        <div class="inner-box">
+          <p class="small-text-1 m-b-0 box-title"><%= account_more_i18n('policies_and_terms') %></p>
+          <p class="para--three m-b-0 box-desc">
+            <%= account_more_i18n('policies_and_terms_description') %>
+          </p>
+          <span><br><br></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

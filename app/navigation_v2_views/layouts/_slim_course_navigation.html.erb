@@ -1,0 +1,250 @@
+<!-- <link rel="stylesheet" href="http://localhost/bp_modules/bp-nav.css"/>
+<link rel="stylesheet" href="http://localhost/bp_modules/bp-nav-slimversion.css"/> -->
+
+<link rel="stylesheet" href="<%= nav_v2_bp_nav_css %>">
+<link rel="stylesheet" href="<%= bp_nav_slimversion_css %>">
+
+
+<style>
+ /* @media (max-width: 767px) {
+    .nav_v2_for_mobile_slim_nav{
+      display:flex;
+    }
+    .course-nav-v2-bottom-ul{
+      margin-left: 0px !important;
+      padding: 0px !important;
+    }
+    .course-nav-v2-upper-ul{
+      margin-left: 0px !important;
+      padding: 0px !important;
+    }
+
+    .slim-version{
+      display:none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .nav_v2_for_mobile_slim_nav{
+      display:none;
+    }
+    .course-nav-v2-bottom-ul{
+      margin-left: 0px !important;
+      padding: 0px !important;
+    }
+    .course-nav-v2-upper-ul{
+      margin-left: 0px !important;
+      padding: 0px !important;
+    }
+    .slim-version{
+      display:block;
+    }
+  }*/
+
+  /*.new-nav-wrapper .slim-version .slim-nav-ul-wrapper{
+    padding: 15px !important;
+  }
+
+  .new-nav-wrapper .slim-version .school-logo{
+    margin-left: 15px;
+    width: 60px;
+  }
+
+  .new-nav-wrapper .slim-version .user-profile-pic{
+    width: 25px;
+  }
+
+  .new-nav-wrapper .menu ul:first-of-type {
+    padding: 15px;
+    margin-left: 16px;
+    z-index: -9999;
+  }
+
+  .new-nav-wrapper .menu ul:last-of-type {
+    margin-top: auto;
+    background-color: #fff;
+    z-index: -9999;
+    padding: 15px;
+    margin-left: 15px;
+  }
+
+  .new-nav-wrapper .menu-holder {
+    position: relative !important;
+  }
+
+  .slim-version ul li .menu--item a .menu-holder {
+    padding: 0px !important;
+  }
+
+  .new-nav-wrapper .menu ul li .menu--item a {
+    text-decoration: none;
+  }
+
+  .module_nav_wrapper .side-col{
+    padding-top: 36px;
+  }
+
+  .new-nav-wrapper .slim-version {
+    border-right: 1px solid #e5e5e5;
+    background: white;
+    width: 83px;
+    position: relative;
+    height: 100vh;
+    background-color: #ffffff;
+    border-radius: 10px;
+  }
+
+  .new-nav-wrapper .slim-version li {
+    position: relative;
+  }
+
+  .new-nav-wrapper .slim-version .tooltip {
+    position: fixed !important;
+    visibility: hidden;
+    opacity: 0;
+    z-index: 1000;
+    white-space: nowrap;
+    transform: translateX(20px);
+  }
+
+  .new-nav-wrapper .slim-version .tooltip--content {
+    min-height: 35px;
+    padding: 8px 12px;
+  }
+
+  .new-nav-wrapper .slim-version .tooltip--content--item::after {
+    z-index: 1;
+  }
+
+  .new-nav-wrapper .slim-version li:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+    color: #ffffff;
+  }
+
+  .new-nav-wrapper .slim-version ul:first-of-type {
+    padding: 15px;
+    max-height: calc(100vh - 180px);
+    overflow-y: scroll;
+    top: 60px;
+     @media (max-width:576px) {
+       top: 15%;
+     }
+  }
+
+  .new-nav-wrapper .slim-version ul:last-of-type {
+    bottom: 0px !important;
+  }*/
+</style>
+<div class="nav_v2_for_mobile_slim_nav">
+  <%= render partial: 'layouts/course_navigation' %>
+</div>
+<div class="menu slim-version with-tooltip">
+  <div class="logo">
+     <% if @context.is_a?(Course) %>
+      <a href= "<%= account_school_logo_and_course_dashboard_url('square')[1] %>" >
+        <img src="<%= account_school_logo_and_course_dashboard_url('square')[0] %>" alt="logo" class='school-logo'>
+      </a>
+    <% end %>
+  </div>
+
+  <ul class="slim-nav-ul-wrapper">
+     <% new_section_tabs.each do |tab| %>
+        <% if default_home_redirect?(tab[:en_nav_label], @context.id) %>
+           <li>
+              <div class="menu--item">
+                 <a href='<%= "#{tab[:a_tag][:href]}?default_home=false" %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                    <div class="menu-holder">
+                      <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                      <div class="tooltip position---relative">
+                        <div class="tooltip--content para--two m-l-20 border-radius-md">
+                           <div class="tooltip--content--item icon-left text-light"><%= tab[:label] %></div>
+                        </div>
+                      </div>
+                    </div>
+                 </a>
+              </div>
+           </li>
+        <% elsif tab[:en_nav_label] == 'Announcements' %>
+           <li>
+              <div class="menu--item">
+                 <a href='<%= tab[:a_tag][:href] %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                    <div class="menu-holder">
+                      <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                      <div class="tooltip position---relative">
+                        <div class="tooltip--content para--two m-l-20 border-radius-md">
+                           <div class="tooltip--content--item icon-left text-light"><%= tab[:label] %></div>
+                        </div>
+                      </div>
+                    </div>
+                 </a>
+              </div>
+           </li>
+        <% else %>
+           <li>
+              <div class="menu--item">
+                 <a href='<%= tab[:a_tag][:href] %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                    <div class="menu-holder">
+                      <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                      <div class="tooltip position---relative">
+                        <div class="tooltip--content para--two m-l-20 border-radius-md">
+                           <div class="tooltip--content--item icon-left text-light"><%= tab[:label] %></div>
+                        </div>
+                      </div>
+                    </div>
+                 </a>
+              </div>
+           </li>
+        <% end %>
+     <% end %>
+     <li>
+        <div class="menu--item">
+          <a href="<%= context_url(@context, :context_url, :view => 'notifications') %>" class= "<%= params[:view] == 'notifications' ? 'active' : '' %>">
+            <div class="menu-holder">
+              <span class="new-nav-notification-settings-icon blueprint-icon demo-icon icon-announcements icon-2x"></span>
+              <div class="tooltip position---relative">
+                <div class="tooltip--content para--two m-l-20 border-radius-md">
+                   <div class="tooltip--content--item icon-left text-light"><%= account_more_i18n('notification_settings') %></div>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+     </li>
+  </ul>
+
+  <ul class="slim-nav-ul-wrapper slim-nav-bottom-ul-wrapper">
+    <li>
+      <div class="menu--item">
+        <a href="<%= em_user_account_path(@context.id, layout: 'nav_v2') %>" aria-label="<%= course_nav_i18n('account_and_more') %>" class="<%= request.path.include?('account') ? 'active' : ''%>">
+          <div class="menu-holder">
+            <span class="blueprint-icon icon-2x">
+              <img src="<%= @current_user.avatar_url %>" alt="user logo" class='user-profile-pic profile-pic'>
+            </span>
+            <div class="tooltip position---relative">
+              <div class="tooltip--content para--two m-l-20 border-radius-md">
+                <div class="tooltip--content--item icon-left text-light"><%= course_nav_i18n('account_and_more') %></div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </li>
+    <li>
+      <% programs_link_target = mobile_device? ? nil : 'nav_v2_tile_tab'  %>
+      <div class="menu--item">
+        <a href="<%= em_user_programs_path(@current_user.id, layout: 'nav_v2') %>" aria-label="<%= course_nav_i18n('my_programs') %>" class="<%= request.path.include?('programs') ? 'active' : ''%>" target="<%= programs_link_target %>">
+          <div class="menu-holder">
+            <span class="blueprint-icon icon-syllabus icon-2x"></span>
+            <div class="tooltip position---relative">
+              <div class="tooltip--content para--two m-l-20 border-radius-md">
+                <div class="tooltip--content--item icon-left text-light"><%= course_nav_i18n('my_programs') %></div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </li>
+  </ul>
+</div>
+

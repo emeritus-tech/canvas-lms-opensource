@@ -23,6 +23,10 @@ class InfoController < ApplicationController
   skip_before_action :load_account, only: %i[health_check readiness deep]
   skip_before_action :load_user, only: %i[health_check readiness deep browserconfig]
 
+  def diagnose
+    render json: Canvas::DependentServices.ping
+  end
+
   def styleguide
     render layout: "layouts/styleguide"
   end

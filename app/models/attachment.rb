@@ -732,6 +732,7 @@ class Attachment < ActiveRecord::Base
         ["content-length-range", 1, options[:max_size] || CONTENT_LENGTH_RANGE]
       ]
     }
+    policy["conditions"].delete({ "acl" => "private" }) if gcs_storage?
 
     # We don't use a Aws::S3::PresignedPost object to build this for us because
     # there is no way to add custom parameters to the condition, like we do
@@ -747,7 +748,11 @@ class Attachment < ActiveRecord::Base
     extras = []
     if options[:no_redirect]
       extras << { "success_action_status" => "201" }
-      extras << { "success_url" => res[:success_url] }
+      if gcs_storage?
+        extras << { "success_action_redirect" => res[:success_url] }
+      else
+        extras << { "success_url" => res[:success_url] }
+      end
     elsif res[:success_url]
       extras << { "success_action_redirect" => res[:success_url] }
     end
@@ -770,7 +775,18 @@ class Attachment < ActiveRecord::Base
                                  sig_key => sig_val
                                })
     extras.map(&:to_a).each { |extra| res[:upload_params][extra.first.first] = extra.first.last }
+    if gcs_storage?
+      res[:upload_params].delete("acl")
+      # TODO - Remove this post testing
+      # res[:upload_url] = "https://localhost:3002/api/v1/uploads/proxy"
+      # res[:upload_url] = "http://host.docker.internal:3002/api/v1/uploads/proxy"
+      res[:upload_url] = "#{HostUrl.protocol}://#{HostUrl.context_host(root_account)}/api/v1/uploads/proxy"
+    end
     res
+  end
+
+  def gcs_storage?
+    ENV['FILE_STORAGE_ENDPOINT'].to_s.include?('storage.googleapis.com')
   end
 
   def self.decode_policy(policy_str, signature_str)

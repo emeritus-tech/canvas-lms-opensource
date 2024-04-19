@@ -240,10 +240,18 @@ module BrandableCSS
 
       s3_uploader.upload_file(public_default_path(type, high_contrast))
       begin
-        File.delete(default_brand_file(type, high_contrast))
+        File.delete(default_brand_file(type, high_contrast)) unless keep_local_brand_config_asset?
       rescue Errno::ENOENT
         # continue if something else deleted it in another process
       end
+    end
+
+    def keep_local_brand_config_asset
+      @keep_local_brand_config_asset ||= Setting.find_by(name: 'keep_local_brand_config_asset')&.value
+    end
+
+    def keep_local_brand_config_asset?
+      keep_local_brand_config_asset.eql?('true')
     end
 
     def s3_uploader

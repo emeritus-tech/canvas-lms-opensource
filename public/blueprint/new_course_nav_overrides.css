@@ -1,0 +1,16 @@
+/* Vendored Blueprint nav overrides; fonts under ./static/fonts/ */
+
+@font-face {
+    font-family: blueprint;
+    src:
+      url("./static/fonts/blueprint.woff2?1111868139") format("woff2"),
+      url("./static/fonts/blueprint.woff?1111868139") format("woff");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  
+.navigation ul li .navigation--item a .nav-holder span.nav-badge {}.icon-attach:before { content: "\e804" !important; }.new-nav-icon-person-icon:before{content:"\e861"!important}.new-nav-invite-a-friend-icon:before{content:"\e846"!important}#chat-container{z-index:9999999!important;}#quiz_title{font-size:1.8em !important;}#assignment_show .title-content .title {font-size:1.8em !important;}.new-nav-invita-a-un-amigo-icon:before{content:"\e846"!important}.new-nav-convide-um-amigo-icon:before{content:"\e846"!important}.new-nav-course-dashboard-icon:before{content: "\e844" !important}.new-nav-my-bookmarks-icon:before{content: "\e849" !important}.icon-menu_closed:before{content: "\e813"!important}.new-nav-painel-do-curso-icon:before {content: "\e844" !important;}.new-nav-tablero-del-curso-icon:before {content: "\e844" !important;}.new-nav-minhas-notas-icon:before {content: "\e859" !important;}.new-nav-mis-calificaciones-icon:before {content: "\e859" !important;}.new-nav-my-grades-icon:before {content: "\e859" !important;}.new-nav-home-icon:before { content: "\e861" !important; }.new-nav-announcements-icon:before { content: "\e854" !important; }.new-nav-assignments-icon:before { content: "\e858" !important; }.new-nav-people-icon:before { content: "\e85d" !important; }.new-nav-my-bookmarks-icon:before { content: "\e849" !important; }.new-nav-certificates-icon:before { content: "\e853" !important; }.new-nav-grades-icon:before { content: "\e859" !important; }.new-nav-classmates-icon:before { content: "\e855" !important; }.new-nav-quizzes-icon:before { content: "\e862" !important; }.new-nav-files-icon:before { content: "\e85b" !important; }.new-nav-rubrics-icon:before { content: "\e864" !important; }.new-nav-outcomes-icon:before { content: "\e860" !important; }.new-nav-pages-icon:before { content: "\e85f" !important; }.new-nav-syllabus-icon:before { content: "\e863" !important; }.new-nav-discussions-icon:before { content: "\e85a" !important; }.new-nav-settings-icon:before { content: "\e833" !important; }.new-nav-notification-settings-icon:before { content: "\e854" !important; }.new-nav-live-sessions-icon:before { content: "\e868" !important; }.new-nav-modules-icon:before { content: "\e85c" !important; }.new-nav-support-icon:before { content: "\e867" !important; }.new-nav-atomic-assessments-icon:before { content: "\e857" !important; }.new-nav-media-module-icon:before { content: "\e85e"!important; }.new-nav-media-module-icon:before { content: "\e85e"!important; }.new-nav-refer-and-earn-icon:before { content: "\e892"!important; }.new-nav-recomienda-y-gana-icon:before { content: "\e892"!important; }.new-nav-indique-e-ganhe-icon:before { content: "\e892"!important; }
+
+
+

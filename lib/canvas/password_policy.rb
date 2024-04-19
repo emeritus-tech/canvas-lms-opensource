@@ -34,6 +34,20 @@ module Canvas
         end
         record.errors.add attr, "sequence" if candidates.any? { |candidate| SEQUENCES.grep(candidate).present? }
       end
+
+      if enable_custom_password_policy? && value.match(password_regex).nil?
+        # Password must be at least 8 characters long and must contain at least one uppercase letter,
+        # one lowercase letter, one special character (i.e., ! @ # $ & *), and one number.
+        record.errors.add attr, 'invalid_password'
+      end
+    end
+
+    def self.password_regex
+      /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#\$\&*]).{8,}$/
+    end
+
+    def self.enable_custom_password_policy?
+      Setting.find_by(name: 'enable_custom_password_policy')&.value.eql?('true')
     end
 
     def self.default_policy

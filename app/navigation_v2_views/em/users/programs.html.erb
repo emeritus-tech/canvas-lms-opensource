@@ -1,0 +1,133 @@
+<!-- <link rel="stylesheet" href="http://localhost/canvas_bp/canvas_nav_course_cards.css"> -->
+<link rel="stylesheet" href="<%= canvas_nav_v2_course_cards %>">
+<div class="canvas_myprograms_wrapper">
+  <section class="tab-container">
+    <div class="">
+      <h4><%= course_nav_i18n('my_programs') %></h4>
+      <div class="tabs position--relative horizontal version-first">
+        <div class="tabs--menu">
+          <label class="tabs--menu-label para--one position--relative active" id='active-tab'>
+            <%= my_programs_i18n('active_programs') %>
+          </label>
+          <label class="tabs--menu-label para--one position--relative" id='completed-tab'>
+            <%= my_programs_i18n('completed_programs') %>
+          </label>
+        </div>
+        <div class="tabs--content border-radius-lg">
+          <div class="tabs--content-item active" id='active-content'>
+            <div class="bp-tb version-third">
+              <table>
+                <tbody>
+                  <% if @courses[:active].blank? %>
+                    <%= render partial: "no_programs_message", locals: { program_type: 'active' } %>
+                  <% else %>
+                    <% @courses[:active].each do |course| %>
+                      <tr>
+                        <td>
+                          <div class="bp-tb__sch-name overline--two">
+                            <%= course['schoolName'] %>
+                          </div>
+                          <div class="para--one text-weight-medium course-name-my-programs">
+                            <%= course['courseName'] %>
+                          </div>
+                          <% if course['courseState'].present? %>
+                            <div class="m-t-8">
+                              <button class="chip display--inline-block position--relative p-a-0 primary-light-background-color primary-dark-color">
+                                <span class="chip__value display--inline-block myprograms-course-progress-chip">
+                                  <% if course['courseState'] == 'Course Ended' %>
+                                    <%= my_programs_i18n('course_ended') %>
+                                  <% elsif course['courseState'] == 'In Progress' %>
+                                    <%= my_programs_i18n('in_progress') %>
+                                  <% elsif course['courseState'] == 'Starting Soon' %>
+                                    <%= my_programs_i18n('starting_soon') %>
+                                  <% end %>
+                                </span>
+                              </button>
+                              <% if course['courseState'] == 'Starting Soon' %>
+                                <span class="myprograms-text-variant"><%= my_programs_i18n(:starts_on, date: date_in_user_time_zone(course['courseStartDate'])) %></span>
+                              <% end %>
+                            </div>
+                          <% end %>
+                        </td>
+                        <td>
+                          <button class="chip display--inline-block position--relative p-a-0 gray-lighter-background-color gray-darker-color">
+                          <a href="<%= course_path(course['courseId']) %>">
+                            <span class="chip__value display--inline-block go-to-program-btn"><%= my_programs_i18n('go_to_program') %></span>
+                          </a>
+                          </button>
+                          <span class="blueprint-icon icon-more_vert"></span>
+                        </td>
+                      </tr>
+                    <% end %>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tabs--content-item active" id='completed-content'>
+            <div class="bp-tb version-third">
+              <table>
+                <tbody>
+                  <% if @courses[:completed].blank? %>
+                    <%= render partial: "no_programs_message", locals: { program_type: 'completed' } %>
+                  <% else %>
+                    <% @courses[:completed].each do |course| %>
+                      <% end_at = Course.find_by_id(course['courseId'])&.end_at %>
+                      <% not_accessible = end_at && (end_at.utc < Time.now.utc) %>
+                      <tr>
+                        <td>
+                          <div class="bp-tb__sch-name overline--two">
+                            <%= course['schoolName'] %>
+                          </div>
+                          <div class="para--one text-weight-medium course-name-my-programs">
+                            <%= course['courseName'] %>
+                          </div>
+                          <% if course['courseState'].present? %>
+                            <div class="m-t-8">
+                              <% if not_accessible %>
+                                <span class="myprograms-course-not-accessbile-text"><%= my_programs_i18n('program_not_accessible') %></span></br>
+                              <% end %>
+                              <button class="chip display--inline-block position--relative p-a-0 myprograms-course-ended-btn">
+                                <span class="chip__value display--inline-block myprograms-course-ended-chip">
+                                  <% if course['courseState'] == 'Course Ended' %>
+                                    <%= my_programs_i18n('course_ended') %>
+                                  <% elsif course['courseState'] == 'In Progress' %>
+                                    <%= my_programs_i18n('in_progress') %>
+                                  <% elsif course['courseState'] == 'Starting Soon' %>
+                                    <%= my_programs_i18n('starting_soon') %>
+                                  <% end %>
+                                </span>
+                              </button>
+                              <% if course['userGradeState'] == 'You passed' %>
+                                <img height="16px" width="16px" src="<%= pass_tick_logo_url %>" class="pass-grade-checkmark">
+                                <span class="myprograms-course-ended-text"><%= my_programs_i18n('passed') %></span>
+                              <% elsif course['userGradeState'] == 'Grades pending' %>
+                                <span class="myprograms-course-ended-text"><%= my_programs_i18n('pending') %></span>
+                              <% elsif course['userGradeState'] == 'You did not pass' %>
+                                <span class="myprograms-course-ended-text"><%= my_programs_i18n('failed') %></span>
+                              <% end %>
+                            </div>
+                          <% end %>
+                        </td>
+                        <td>
+                          <% unless not_accessible %>
+                            <button class="chip display--inline-block position--relative p-a-0 gray-lighter-background-color gray-darker-color">
+                              <a href="<%= course_path(course['courseId']) %>">
+                                <span class="chip__value display--inline-block go-to-program-btn"><%= my_programs_i18n('go_to_program') %></span>
+                              </a>
+                            </button>
+                          <% end %>
+                          <span class="blueprint-icon icon-more_vert"></span>
+                        </td>
+                      </tr>
+                    <% end %>
+                  <% end %>
+                </table>
+              </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

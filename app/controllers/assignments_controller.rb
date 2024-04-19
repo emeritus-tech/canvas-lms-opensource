@@ -29,6 +29,7 @@ class AssignmentsController < ApplicationController
   include Api::V1::Outcome
   include Api::V1::ExternalTools
   include Api::V1::ContextModule
+  include EmMetadataHelper
 
   include KalturaHelper
   include ObserverEnrollmentsHelper
@@ -250,6 +251,7 @@ class AssignmentsController < ApplicationController
 
     GuardRail.activate(:secondary) do
       @assignment ||= @context.assignments.find(params[:id])
+      # @assignment.description = description_via_api(@assignment)
 
       js_env({ ASSIGNMENT_POINTS_POSSIBLE: nil })
 

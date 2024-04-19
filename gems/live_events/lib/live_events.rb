@@ -53,6 +53,7 @@ module LiveEvents
 
     require "live_events/client"
     require "live_events/async_worker"
+    require "live_events/webhook"
 
     def get_context
       materialized_context&.clone
@@ -72,6 +73,14 @@ module LiveEvents
       if LiveEvents::Client.config
         context ||= materialized_context
         client.post_event(event_name, payload, time, context, partition_key)
+      end
+
+      if Setting.find_by(name: 'live_events_webhook_enable')&.value.eql?("true")
+        context ||= materialized_context
+        return unless EmLiveEvent.event_enabled_via_filters?(event_name)
+        Rails.logger.error "--- Triggering Event to Webhook, enabled event_name: #{event_name} ---"
+
+        LiveEvents::Webhook.delay(queue: 'live_events_queue').send_event(event_name: event_name, payload: payload, time: time, context: context)
       end
     end
 

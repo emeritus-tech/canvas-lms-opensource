@@ -1,0 +1,11 @@
+/**
+ * Fork baseline: programs / course tiles page (canvas_nav_v2_course_cards) — minimal layout stub.
+ */
+.programs-page-tiles,
+.em-programs-nav-v2 {
+  box-sizing: border-box;
+}
+
+.em-programs-nav-v2 .blueprint-icon {
+  display: inline-block;
+}

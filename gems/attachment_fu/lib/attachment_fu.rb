@@ -352,8 +352,10 @@ module AttachmentFu # :nodoc:
         self.content_type = File.mime_types.include?(content_type) ? content_type : detect_mimetype(file_data)
         self.filename = file_data.original_filename if respond_to?(:filename) && file_data.respond_to?(:original_filename)
         file_from_path = true
+        new_doc_size = 0
         if file_data.respond_to?(:path) && file_data.path.present?
           temp_paths.unshift file_data
+          new_doc_size = File.size(file_data.path)
         else
           file_data.rewind
           self.temp_data = file_data.read
@@ -391,7 +393,9 @@ module AttachmentFu # :nodoc:
           end
         end
         self.md5 = read_bytes ? digest.hexdigest : nil
-        if (existing_attachment = find_existing_attachment_for_md5)
+        existing_attachment = find_existing_attachment_for_md5
+        if (existing_attachment && new_doc_size.zero?) || size_match_with_root_attachment?(existing_attachment, new_doc_size)
+          Rails.logger.error '------- DOCX_CHANGE size matches with existing_attachment'
           self.temp_path = nil if respond_to?(:temp_path=)
           self.temp_data = nil if respond_to?(:temp_data=)
           write_attribute(:filename, nil) if respond_to?(:filename=)
@@ -421,6 +425,15 @@ module AttachmentFu # :nodoc:
           end
         end
       end
+    end
+
+    def size_match_with_root_attachment?(existing_attachment, new_doc_size)
+      return false if existing_attachment.blank? || new_doc_size.zero?
+
+      File.size(existing_attachment.full_filename) == new_doc_size
+    rescue StandardError => e
+      Rails.logger.error "------- DOCX_CHANGE error #{error.inspect}"
+      return false
     end
 
     def detect_mimetype(file_data)

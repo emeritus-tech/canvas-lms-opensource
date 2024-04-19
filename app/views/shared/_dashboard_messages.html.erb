@@ -23,6 +23,11 @@
 <div id='announcementWrapper'>
   <%= render :partial => 'shared/account_notification', :collection => @announcements %>
 </div>
+<% if Setting.find_by(name: 'user_notification')&.value&.eql?("true") %>
+  <div id='userNotificationWrapper'>
+    <%= dashboard_user_notifications %>
+  </div>
+<% end %>
 <%= render :partial => 'users/current_conference', :collection => @current_conferences %>
 <%= render :partial => 'users/scheduled_conference', :collection => @scheduled_conferences %>
 <%= render :partial => 'users/welcome' %>

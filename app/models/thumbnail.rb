@@ -53,5 +53,10 @@ class Thumbnail < ActiveRecord::Base
   def assign_uuid
     self.uuid ||= CanvasSlug.generate_securish_uuid
   end
+
+  def gcs_storage?
+    ENV['FILE_STORAGE_ENDPOINT'].to_s.include?('storage.googleapis.com')
+  end
+
   protected :assign_uuid
 end

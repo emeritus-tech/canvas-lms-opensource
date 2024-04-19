@@ -96,6 +96,12 @@ module CanvasRails
       opts[:include_pid] = true if log_config["include_pid"] == true
       config.logger = SyslogWrapper.new(ident, facilities, opts)
       config.logger.level = log_level
+    when 'stdout'
+      config.logger = Logger.new(STDOUT)
+      config.logger.formatter = proc do |severity, timestamp, progname, msg|
+        context = Thread.current[:context] || {}
+        "[#{context[:session_id] || "-"} #{context[:request_id] || "-"}] (#{severity}) #{timestamp} : #{msg}\n"
+      end
     else
       log_path = config.paths["log"].first
 

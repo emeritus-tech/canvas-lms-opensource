@@ -28,6 +28,7 @@ module Canvas
                          "dist/webpack-dev"
                        end
           @manifest = manifest || load_manifest_from_disk
+          @js_assets_version ||= Setting.find_by(name: 'js_assets_version')&.value || '22062024'
           @files = Set.new(@manifest.values.flatten.uniq) { |x| realpath(x) }
         end
 
@@ -62,7 +63,11 @@ module Canvas
         end
 
         def realpath(vfile)
-          "/#{@asset_dir}/#{vfile}"
+          if Canvas::Cdn.enable_cdn_host?
+           return "#{Canvas::Cdn.config[:host]}/#{@asset_dir}/#{vfile}?_ver=#{@js_assets_version}"
+          else
+            "/#{@asset_dir}/#{vfile}?_ver=#{@js_assets_version}"
+          end
         end
       end
     end

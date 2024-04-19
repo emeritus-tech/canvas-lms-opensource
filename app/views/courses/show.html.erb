@@ -18,6 +18,12 @@
 
 <% provide :page_title, @context.nickname_for(@current_user) %>
 
+<% if Setting.find_by(name: 'user_notification')&.value&.eql?("true") %>
+  <div id='userNotificationWrapper'>
+    <%= course_user_notifications %>
+  </div>
+<% end %>
+
 <% unless @context.elementary_subject_course? %>
   <% unless @course_home_view == 'wiki' || @course_home_view == 'syllabus' %>
     <h1 class='screenreader-only'><%= @context.nickname_for(@current_user) %></h1>

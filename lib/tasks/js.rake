@@ -27,6 +27,7 @@ namespace :js do
     #  see https://classic.yarnpkg.com/en/docs/cli/install#toc-yarn-install-production-true-false
     yarnopts = "--frozen-lockfile --production=false"
 
+    system "yarn config set network-timeout 300000"
     system "yarn install #{yarnopts} || yarn install #{yarnopts} --network-concurrency 1"
     unless $?.success?
       raise "error running yarn install"

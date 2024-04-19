@@ -35,7 +35,8 @@
     }
   })
 %>
-<div style="display: none;" id="submit_assignment" data-context_code="<%= @assignment.context_code %>" data-asset_string="<%= @assignment.asset_string %>">
+<div style="display: none;" id="submit_assignment" class="assignment--header-div" data-context_code="<%= @assignment.context_code %>" data-asset_string="<%= @assignment.asset_string %>">
+  <h5 class="assignment--submission--h5">Your Assignment Submission</h5>
   <% if @assignment.submission_types && @assignment.annotated_document? %>
       <div id="annotated-screenreader-alert"></div>
   <% end %>

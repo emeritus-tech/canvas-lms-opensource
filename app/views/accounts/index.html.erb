@@ -15,6 +15,12 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with this program. If not, see <http://www.gnu.org/licenses/>.
 %>
+<style>
+  ul.context_list li a {
+      font-weight: bold;
+      display: inline;
+  }
+</style>
 
 <% provide :page_title do %><%= t(:page_title, "Accounts") %><% end %>
 <% add_crumb t(:accounts_crumb, "Accounts") %>
@@ -22,7 +28,7 @@
 <% provide :right_side do %>
 <% end %>
 
-<% js_bundle :account_manage %>
 
 <h1><%= t(:title, "Accounts I Manage") %></h1>
+<% js_bundle :account_manage %>
 <div id="context_list"></div>

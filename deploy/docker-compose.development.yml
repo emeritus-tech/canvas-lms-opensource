@@ -1,0 +1,102 @@
+# See doc/docker/README.md or https://github.com/instructure/canvas-lms/tree/master/doc/docker
+# Paths are relative to this file's directory (deploy/). Build context must be repo root because
+# deploy/Dockerfile COPYs the full Canvas tree and deploy/nginx.conf.erb.
+version: '2.3'
+services:
+  jobs_new: &BASE
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+       USER_ID: ${USER_ID}
+    extra_hosts:
+      - "localhost:host-gateway"
+      - "host.docker.internal:host-gateway"
+    mem_limit: 8g
+    mem_reservation: 1g
+    volumes:
+      - ..:/usr/src/app
+      - ${SHARED_DIR}/api_docs:/usr/src/app/public/doc/api
+      - ${SHARED_DIR}/brandable_css_brands:/usr/src/app/app/stylesheets/brandable_css_brands
+      - ${SHARED_DIR}/js-utils/es:/usr/src/app/packages/js-utils/es
+      - ${SHARED_DIR}/js-utils/lib:/usr/src/app/packages/js-utils/lib
+      - ${SHARED_DIR}/js-utils/node_modules:/usr/src/app/packages/js-utils/node_modules
+      - ${SHARED_DIR}/k5uploader/es:/usr/src/app/packages/k5uploader/es
+      - ${SHARED_DIR}/k5uploader/lib:/usr/src/app/packages/k5uploader/lib
+      - ${SHARED_DIR}/k5uploader/node_modules:/usr/src/app/packages/k5uploader/node_modules
+      - ${SHARED_DIR}/locales:/usr/src/app/config/locales/generated
+      - ${SHARED_DIR}/old-copy-of-react-14-yarn.lock/node_modules:/usr/src/app/packages/old-copy-of-react-14-that-is-just-here-so-if-analytics-is-checked-out-it-doesnt-change-yarn.lock/node_modules
+      - ${SHARED_DIR}/pacts:/usr/src/app/pacts
+      - ${SHARED_DIR}/reports:/usr/src/app/reports
+      - ${SHARED_DIR}/styleguide:/usr/src/app/app/views/info
+      - ${SHARED_DIR}/translations:/usr/src/app/public/javascripts/translations
+      - ${SHARED_DIR}/yardoc:/usr/src/app/.yardoc
+      - ${SHARED_DIR}/yarn-cache:/home/docker/.cache/yarn
+      - ${SHARED_DIR}/files:/usr/src/app/data/files
+      - ${SHARED_DIR}/log:/usr/src/app/log
+      - ${SHARED_DIR}/public/dist/:/usr/src/app/public/dist
+      - ${SHARED_DIR}/node_modules/:/usr/src/app/node_modules
+      - ../certs/:/usr/src/certs/
+    env_file:
+      - ../.deploy.env.development
+  web_new:
+    <<: *BASE
+    ports:
+      - ${CANVAS_HTTP_PORT}:80
+    #links:
+       # - kinesis
+    #   - postgres
+    #   - redis
+       # - canvasrceapi
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  jobs_new:
+    <<: *BASE
+    command: bundle exec script/delayed_job run
+
+  postgres:
+    build: ../docker-compose/postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ../data/pg_data:/var/lib/postgresql/data
+    ports:
+      - 4568:5432
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:alpine
+
+  # kinesis:
+  #   image: instructure/kinesalite
+  #   environment:
+  #     VIRTUAL_HOST: kinesis.docker
+  #     VIRTUAL_PORT: 4567
+  #   ports:
+  #     - 4567:4567
+
+  canvasrceapi:
+    image: instructure/canvas-rce-api
+    ports:
+      - ${RICH_CONTENT_SERVICE_PORT}:80
+    extra_hosts:
+      - "localhost:host-gateway"
+      - "host.docker.internal:host-gateway"
+    environment:
+      HTTP_PROTOCOL_OVERRIDE: "http"
+      PASSENGER_MIN_INSTANCES: 2
+      PASSENGER_MAX_POOL_SIZE: 6
+      NGINX_WORKER_CONNECTIONS: 2048
+      STATSD_HOST: 127.0.0.1
+      STATSD_PORT: 8125
+      ECOSYSTEM_KEY: ${ECOSYSTEM_KEY}
+      ECOSYSTEM_SECRET: ${ECOSYSTEM_SECRET}
+      CIPHER_PASSWORD: TEMP_PASSWORD
+      NODE_ENV: production
+    init: true

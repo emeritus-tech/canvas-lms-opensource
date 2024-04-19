@@ -21,6 +21,7 @@ class WikiPagesController < ApplicationController
   include Api::V1::WikiPage
   include KalturaHelper
   include SubmittableHelper
+  include NewLiveSessionHelper
 
   before_action :require_context
   before_action :get_wiki_page, except: [:front_page]
@@ -29,6 +30,15 @@ class WikiPagesController < ApplicationController
   before_action :set_js_rights
   before_action :set_js_wiki_data
   before_action :rce_js_env, only: [:edit, :index]
+
+  before_action :redirect_to_live_session_lti, only: [:show]
+  # Redirecting courses/:id/pages/live-sessions to new live session LTI app
+  def redirect_to_live_session_lti
+    new_lti_app = new_live_session_lti(@context)
+    if new_live_session_lti_enabled?
+      redirect_to new_live_session_lti_app_url(new_lti_app)
+    end
+  end
 
   include K5Mode
 

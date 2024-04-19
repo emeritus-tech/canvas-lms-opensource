@@ -241,8 +241,18 @@ class BrandConfigsController < ApplicationController
     attachment.save!
 
     if Attachment.s3_storage?
-      attachment.s3_url
+      # In case of GCS we cannot use s3_url as it's expecting public path,
+      # On GCS acl is not supported so using canvas proxy url
+      if attachment.gcs_storage?
+        protocol ||= "#{HostUrl.protocol}://"
+        "#{protocol}#{attachment.local_storage_path}"
+      else
+        attachment.s3_url
+      end
     else
+      # TODO Revert this if needed to support multi-domain
+      # url = attachment.public_url
+      # URI.parse(url).request_uri
       attachment.public_url
     end
   end

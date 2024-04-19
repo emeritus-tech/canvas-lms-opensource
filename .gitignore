@@ -31,6 +31,7 @@
 /db/schema.rb
 /db/*sql
 docker-compose.override.yml
+/docker-compose/pg_data/
 /exports/
 /Gemfile.*.plugins.lock
 /log/*
@@ -46,12 +47,13 @@ npm-debug.log
 /storybook-static/
 /tmp/*
 !/tmp/.keep
-/vendor
 yarn-error.log
 dump.rdb
 .eslintcache
 tsconfig.tsbuildinfo
 
+/vendor/*/*
+!/vendor/QTIMigrationTool/*
 # canvas-gems
 /gems/*/coverage
 /gems/*/tmp

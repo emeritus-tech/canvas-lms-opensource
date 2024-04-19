@@ -1,0 +1,31 @@
+# this config file is useful if you don't want to run a consul
+# cluster with canvas.  Just provide the config data you would
+# like for the DynamicSettings class to find, and it will use
+# it whenever a call for consul data is issued. Data should be
+# shaped like the example below, one key for the related set of data,
+# and a hash of key/value pairs (no nesting)
+production:
+  # tree
+  config:
+    # service
+    canvas:
+      canvas:
+        encryption-secret: <%= ENV.fetch('ECOSYSTEM_KEY', "astringthatisactually32byteslong") %>
+        signing-secret: <%= ENV.fetch('ECOSYSTEM_SECRET', "astringthatisactually32byteslong") %>
+      rich-content-service:
+        app-host: <%= ENV.fetch('RICH_CONTENT_SERVICE_HOST', "http://rce.canvas.docker:3000") %>
+  store:
+    canvas:
+      lti-keys:
+        # To generate new private LTI Keys
+        # key = OpenSSL::PKey::RSA.generate(2048)
+        # key.to_jwk(kid: Time.now.utc.iso8601).to_json
+        jwk-past.json: <%= ENV.fetch('JWK_PAST_JSON', "") %>
+        jwk-present.json: <%= ENV.fetch('JWK_PRESENT_JSON', "") %>
+        jwk-future.json: <%= ENV.fetch('JWK_FUTURE_JSON', "") %>
+  private:
+    canvas:
+      auditors.yml: |
+        write_paths:
+          - active_record
+        read_path: active_record

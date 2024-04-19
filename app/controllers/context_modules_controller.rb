@@ -26,6 +26,14 @@ class ContextModulesController < ApplicationController
   add_crumb(proc { t("#crumbs.modules", "Modules") }) { |c| c.send :named_context_url, c.instance_variable_get(:@context), :context_context_modules_url }
   before_action { |c| c.active_tab = "modules" }
 
+  before_action :redirect_to_em_modules, only: %i[index]
+
+  def redirect_to_em_modules
+    if redirect_to_em_modules_enabled?
+      redirect_to em_course_modules_path(course_id: @context.id)
+    end
+  end
+
   include K5Mode
 
   LINK_ITEM_TYPES = %w[ExternalUrl ContextExternalTool].freeze

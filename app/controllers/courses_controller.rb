@@ -360,11 +360,23 @@ class CoursesController < ApplicationController
   include NewQuizzesFeaturesHelper
   include ObserverEnrollmentsHelper
   include DefaultDueTimeHelper
+  include EmCourseHelper
 
   before_action :require_user, only: %i[index activity_stream activity_stream_summary effective_due_dates offline_web_exports start_offline_web_export]
   before_action :require_user_or_observer, only: [:user_index]
   before_action :require_context, only: %i[roster locks create_file ping confirm_action copy effective_due_dates offline_web_exports link_validator settings start_offline_web_export statistics user_progress]
   skip_after_action :update_enrollment_last_activity_at, only: [:enrollment_invitation, :activity_stream_summary]
+
+  before_action :launch_new_dashboard, only: %i[show]
+
+  def launch_new_dashboard
+    context = api_find(Course, params[:id])
+    if dashboard_enabled?(context.id)
+      host = "#{request.protocol}#{request.host_with_port}"
+      dashboard_url = host + landing_dashboard_url(context.id)
+      redirect_to dashboard_url and return
+    end
+  end
 
   include Api::V1::Course
   include Api::V1::Progress
@@ -587,6 +599,15 @@ class CoursesController < ApplicationController
     enrollments_for_index(type).any?(&:allows_favoriting?)
   end
   helper_method :show_favorites_col_for_index?
+
+  def update_course_metadata
+    # TODO - Remove post migration run
+    if params[:course][:metadata] && Em::Metadatum.table_exists?
+      em_metadata = Em::Metadatum.find_or_initialize_by(context_type: @course.class.name, context_id: @course.id)
+      metadata = params[:course][:metadata].permit!
+      em_metadata.update_metadata(metadata)
+    end
+  end
 
   # @API List courses for a user
   # Returns a paginated list of active courses for this user. To view the course list for a user other than yourself, you must be either an observer of that user or an administrator.
@@ -931,6 +952,7 @@ class CoursesController < ApplicationController
             # force the user to refresh the page after the job finishes to see the changes
             @course.sync_homeroom_participation
           end
+          update_course_metadata
           format.html { redirect_to @course }
           format.json do
             render json: course_json(
@@ -3266,8 +3288,8 @@ class CoursesController < ApplicationController
 
       # RUBY 3.0 - **{} can go away, because data won't implicitly convert to kwargs
       @course.delay_if_production(priority: Delayed::LOW_PRIORITY).touch_content_if_public_visibility_changed(changes, **{})
-
       if @course.errors.none? && @course.save
+        update_course_metadata
         Auditors::Course.record_updated(@course, @current_user, changes, source: logging_source)
         @current_user.touch
         if params[:update_default_pages]

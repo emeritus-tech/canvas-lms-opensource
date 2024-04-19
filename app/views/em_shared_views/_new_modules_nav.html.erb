@@ -1,0 +1,219 @@
+<link rel="stylesheet" href="<%= new_modules_css %>" >
+<style>
+  .navigation{
+    width: 354px !important;
+  }
+
+  .ic-app-nav-toggle-and-crumbs {
+    position: fixed;
+    z-index: 9999999;
+    background: white;
+    width: 90%;
+    margin:0px !important;
+  }
+
+  #left-side {
+    top: 40px;
+    border-right: 1px solid #e5e5e5 !important;
+  }
+
+  #not_right_side {
+    position: relative;
+    top: 75px !important;
+  }
+
+  .kl_progress_completion {
+    display:none!important;
+  }
+
+  .side-col{
+    width: 354px;
+  }
+</style>
+<div class="module_nav_wrapper navigation">
+  <section>
+    <div class="navigation-wrap menu-wrap position--relative">
+      <div class="toggle-menu course-outline-btn" onclick="toggleNavigation()">
+        <span class="toggle-menu-text"><%= module_nav_i18n(:course_outline) %></span>
+        <span id="toggle-icon" class="blueprint-icon icon-chevron_left"></span>
+        <!-- <span class="blueprint-icon icon-chevron_left"></span> -->
+      </div>
+      <div class="side-col">
+        <div class="top-wrap display--flex justify--space-between">
+          <div class="title-box m-r-8 m-r-lg-0">
+            <p class="para--three title m-b-0 m-t-0">
+              <%= @new_modules_nav_items['moduleName'] %>
+            </p>
+            <p class="para--three time m-b-0 m-t-5"><%= @new_modules_nav_items['moduleSubText'] %></p>
+          </div>
+          <div onclick="toggleNavigation()" class="close_toggle">
+            <a href="#" style="text-decoration: none" class="close-btn-toggle close_toggle">
+              <span class="blueprint-icon icon-bp_1_close"></span>
+            </a>
+          </div>
+          <div class="border-bottom mobile-close" onclick="toggleMobileModuleNav()">
+            <span role="presentation" class="gray-darker-color gray-lighter-background-color"><span
+              class="close-icon blueprint-icon icon-chevron_down"></span></span>
+          </div>
+        </div>
+        <ul class="menu-links">
+          <% @new_modules_nav_items['items'].each do |module_item| %>
+            <% active_klass = module_item['active'] ? 'active' : '' %>
+            <li class= <%= active_klass %> >
+              <%= link_to(module_item['htmlUrl']) do %>
+                <div class="border-bottom display--flex item--center" onclick="toggleDesktopModuleNavNavigation()">
+                  <span role="presentation" class="gray-darker-color display--flex justify--space-between items--center">
+                    <span class="blueprint-icon icon-left">
+                      <span class= "<%= module_item_icon(module_item['type']) %>" ></span>
+                      <% if module_item['completed'] %>
+                        <span class="blueprint-icon icon-success iconsuccess text-secondary"></span>
+                      <%end%>
+                    </span>
+                    <span class="wrap">
+                      <span class="para--three link-name"><%= module_item['title'] %></span>
+                      <div class="display--flex item-center m-t-5">
+                        <% if module_item['points'] > 0  %>
+                          <p class="hyperlink m-r-10 hyperlink-sm m-t-0 m-b-0 primary-light-background-color primary-dark-color">
+                          <%= module_nav_i18n(:points, points: module_item['points']) %>
+                          </p>
+                        <% end %>
+                        <% if module_item['missing'] %>
+                          <p class="m-r-10 hyperlink hyperlink-sm m-t-0 m-b-0 bg-red--opacity red-color">
+                            <%= module_nav_i18n(:missing) %>
+                          </p>
+                        <% end %>
+                      </div>
+                    </span>
+                  </span>
+                </div>
+              <% end %>
+            </li>
+          <% end %>
+
+          <% @new_modules_nav_items['groupedItems'].each do |grouped_item| %>
+            <li>
+              <div class="accordion">
+                <div class="accordion__tab">
+                  <% accordion_active = (grouped_item['items'].any?{ |k| k['active'] }) || true ? 'active' : '' %>
+                  <button class="accordion__tab--label para--three <%= accordion_active %>" id="tab1" tabindex="0">
+                    <%= grouped_item['groupTitle'] %>
+                  </button>
+                  <div class="accordion__tab--content p-a-0 bg-light">
+                    <ul class="menu-links">
+                      <% grouped_item['items'].each do |module_item| %>
+                        <% active_klass = module_item['active'] ? 'active' : '' %>
+                        <li class= <%= active_klass %> >
+                          <%= link_to(module_item['htmlUrl']) do %>
+                            <div class="border-bottom display--flex item--center" onclick="toggleDesktopModuleNavNavigation()">
+                              <span role="presentation" class="gray-darker-color display--flex justify--space-between items--center">
+                                <span class="blueprint-icon icon-left">
+                                  <span class= "<%= module_item_icon(module_item['type']) %>" ></span>
+                                  <% if module_item['completed'] %>
+                                    <span class="blueprint-icon icon-success iconsuccess text-secondary"></span>
+                                  <%end%>
+                                </span>
+                                <span class="wrap">
+                                  <span class="para--three link-name"><%= module_item['title'] %></span>
+                                  <div class="display--flex item-center m-t-5">
+                                    <% if module_item['points'] > 0  %>
+                                      <p class="hyperlink m-r-10 hyperlink-sm m-t-0 m-b-0 primary-light-background-color primary-dark-color">
+                                        <%= module_nav_i18n(:points, points: module_item['points']) %>
+                                      </p>
+                                    <% end %>
+                                    <% if module_item['missing'] %>
+                                      <p class="m-r-10 hyperlink hyperlink-sm m-t-0 m-b-0 bg-red--opacity red-color">
+                                        <%= module_nav_i18n(:missing) %>
+                                      </p>
+                                    <% end %>
+                                  </div>
+                                </span> 
+                              </span>
+                            </div>
+                          <% end %>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+        <div class="bp_remove_space">
+          <br><br><br><br><br><br>
+        </div>
+      </div>
+    </div>
+    <div class="footer_mobile">
+      <div class="navigation" onclick="hamburgerModuleNavClick()">
+        <span class="blueprint-icon icon-modallist custom-mobile-hamburger"></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+      setTimeout(function() {
+        const callToActionBtns = document.querySelectorAll(".accordion__tab--label");
+        callToActionBtns.forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                const target = e.currentTarget;
+                const notStartedButton = e.target.closest('.chip__value');
+                const parentAccordion = target.closest('.accordion');
+                if (!notStartedButton) {
+                    const isActive = target.classList.contains("active");
+                    // Toggle the active class on the clicked accordion
+                    if (isActive) {
+                        target.classList.remove("active");
+                        parentAccordion.classList.remove("active");
+                    } else {
+                        target.classList.add("active");
+                        parentAccordion.classList.add("active");
+                    }
+                }
+            });
+        });
+          }, 500);
+
+      ENV.FEATURES['new_modules_enabled'] = <%= new_modules_enabled?(@context.id) %>
+    });
+
+  function toggleNavigation() {
+    const sidebar = document.querySelector('.navigation-wrap');
+    const module_nav_wrapper = document.querySelector('.module_nav_wrapper');
+    const toggleIcon = document.querySelector('.toggle-menu .blueprint-icon');
+    const courseOutlineBtn = document.querySelector('.course-outline-btn');
+
+    if (sidebar.classList.contains('sidebar_small')) {
+        document.querySelector('.side-col').style.visibility = 'visible';
+        document.querySelector('.toggle-menu').style.right = '-1px';
+        sidebar.classList.remove('sidebar_small');
+     // Change the arrow icon to point left (menu is open)
+        toggleIcon.classList.remove('icon-chevron_right');
+        toggleIcon.classList.add('icon-chevron_left');
+        module_nav_wrapper.setAttribute("style", "max-width: 354px !important;");
+        sidebar.setAttribute("style", "max-width: 354px !important;");
+        courseOutlineBtn.style.display = 'none';
+    } else {
+        sidebar.classList.add('sidebar_small');
+     // Change the arrow icon to point right (menu is closed)
+        document.querySelector('.side-col').style.visibility = 'hidden';
+        document.querySelector('.toggle-menu').style.right = '-3px';
+        toggleIcon.classList.remove('icon-chevron_left');
+        toggleIcon.classList.add('icon-chevron_right');
+        module_nav_wrapper.setAttribute("style", "max-width: 0px !important;");
+        courseOutlineBtn.style.display = 'flex';
+    }
+  }
+
+  // document.querySelectorAll('.new-nav-wrapper .slim-version li').forEach(item => {
+  //     item.addEventListener('mouseenter', () => {
+  //       const tooltip = item.querySelector('.tooltip');
+  //       if (tooltip) {
+  //         tooltip.style.left = `${item.getBoundingClientRect().right -35}px`;
+  //         tooltip.style.top = `${item.getBoundingClientRect().top -10}px`;
+  //       }
+  //     });
+  //   });
+</script>

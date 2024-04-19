@@ -1,0 +1,11 @@
+production: &default
+  encryption_key: <%= ENV["ENCRYPTION_KEY"] %>
+  lti_iss: <%= ENV.fetch("LTI_ISS_HOST", 'https://canvas.instructure.com') %>
+
+development:
+  <<: *default
+  previous_encryption_keys:
+  - 0610afc39c93010e4e6f41b8898ddd131a3ddcaf
+
+test:
+  <<: *default

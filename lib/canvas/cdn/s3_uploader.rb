@@ -29,9 +29,13 @@ module Canvas
         @folder = folder
         @verbose = verbose
         @config = Canvas::Cdn.config
-        @s3 = Aws::S3::Resource.new(access_key_id: config.aws_access_key_id,
-                                    secret_access_key: config.aws_secret_access_key,
-                                    region: config.region)
+        if upload_to_gcs?
+          @s3 = gcs_s3_client
+        else
+          @s3 = Aws::S3::Resource.new(access_key_id: config.aws_access_key_id,
+                                      secret_access_key: config.aws_secret_access_key,
+                                      region: config.region)
+        end
         @bucket = @s3.bucket(config.bucket)
         @mutex = Mutex.new
       end
@@ -91,6 +95,7 @@ module Canvas
 
       def options_for(path)
         options = { acl: "public-read", content_type: mime_for(path).to_s }
+        options.delete(:acl) if upload_to_gcs?
         if fingerprinted?(path)
           options[:cache_control] = "public, max-age=#{1.year}"
         end
@@ -117,6 +122,20 @@ module Canvas
       def log(msg)
         full_msg = "#{self.class} - #{msg}"
         Rails.logger ? Rails.logger.debug(full_msg) : puts(full_msg)
+      end
+
+      def upload_to_gcs?
+        @config.storage == "gcs"
+      end
+
+      def gcs_s3_client
+        Aws::S3::Resource.new(
+          access_key_id: @config.aws_access_key_id,
+          secret_access_key: @config.aws_secret_access_key,
+          region: @config.region,
+          endpoint: @config.endpoint,
+          force_path_style: true
+        )
       end
     end
   end

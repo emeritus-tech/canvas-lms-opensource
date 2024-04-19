@@ -61,5 +61,13 @@
 
 <%= render partial: "shared/rubrics_component" if @assignment.present? && !@assignment.quiz_lti? %>
 
+<% if @assignment %>
+  <%
+      js_bundle :assignment_show
+      js_env({ASSIGNMENT_ID: @assignment.id})
+  %>
+  <div id="assignment_external_tools" style="margin-top: 0.9rem;"></div>
+<% end %>
+
 <%= render @append_template if @append_template %>
 <div id="module_sequence_footer"></div>

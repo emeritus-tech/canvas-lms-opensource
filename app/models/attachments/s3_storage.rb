@@ -45,6 +45,7 @@ class Attachments::S3Storage
         attachment.size = bucket.object(old_full_filename).content_length
       end
       options = { acl: attachment.attachment_options[:s3_access] }
+      options.delete(:acl) if attachment.gcs_storage?
       if attachment.size >= 5.gigabytes
         options[:multipart_copy] = true
         options[:content_length] = attachment.size

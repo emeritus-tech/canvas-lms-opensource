@@ -225,6 +225,15 @@ class UsersController < ApplicationController
   skip_before_action :load_user, only: [:create_self_registered_user]
   before_action :require_self_registration, only: %i[new create create_self_registered_user]
 
+  # Redirecting nav2 dashboard if current users any course enrollment has nav2 enabled
+  before_action :redirect_to_nav_2_dashboard, only: %i[user_dashboard]
+  def redirect_to_nav_2_dashboard
+    return unless (setting_enabled_to_redirect_to_nav_2_dashboard? && redirect_to_nav_2_dashboard?)
+
+    redirect_to em_user_programs_path(@current_user.id, layout: 'nav_v2')
+  end
+
+
   def grades
     @user = User.where(id: params[:user_id]).first if params[:user_id].present?
     @user ||= @current_user

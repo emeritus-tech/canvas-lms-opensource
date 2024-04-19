@@ -32,6 +32,8 @@ module Canvas
           config.merge!(creds) if creds
           config
         end
+        set_cdn_host
+        @config
       end
 
       # Provides an instance of Cdn::Registry for the current Rails environment.
@@ -81,6 +83,17 @@ module Canvas
 
       def enabled?
         !!config.bucket
+      end
+
+      def set_cdn_host
+        # To control cdn host ready or not with dist folder uploaded entirely
+        @config.host = enable_cdn_host? ? ENV['CDN_HOST'] : nil
+      end
+
+      def enable_cdn_host?
+       @enable_cdn_host ||= Rails.cache.fetch("setting:enable_cdn_host", expires_in: 1.day) do
+          Setting.find_by(name: "enable_cdn_host")&.value.eql?("true")
+        end
       end
     end
   end

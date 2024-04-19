@@ -1,0 +1,14 @@
+<div class="noprograms--text--center">
+  <svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="70" height="70" rx="35" fill="#F8F8FA"/>
+    <path d="M48.4273 41.6016V25.6528C48.4273 24.0671 47.1324 22.8911 45.5599 23.0232H45.4807C42.7058 23.2611 38.4906 24.675 36.1386 26.1549L35.914 26.3002C35.5308 26.5381 34.8965 26.5381 34.5133 26.3002L34.183 26.102C31.831 24.6353 27.629 23.2347 24.8541 23.01C23.2817 22.8779 22 24.0671 22 25.6395V41.6016C22 42.8701 23.0307 44.0594 24.2992 44.2179L24.6824 44.2708C27.5497 44.654 31.9763 46.1075 34.5133 47.4949L34.5662 47.5213C34.9229 47.7196 35.4911 47.7196 35.8347 47.5213C38.3717 46.1207 42.8115 44.654 45.6921 44.2708L46.1281 44.2179C47.3966 44.0594 48.4273 42.8701 48.4273 41.6016Z" stroke="#222222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M35.2109 26.7358V46.5563" stroke="#222222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29.5981 30.6997H26.625" stroke="#222222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30.5891 34.6636H26.625" stroke="#222222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <% if program_type == 'active' %>
+    <h5 class="no_programs_header"><%= my_programs_i18n('no_active_programs') %></h5>
+  <% else %>
+    <h5 class="no_programs_header"><%= my_programs_i18n('no_completed_programs') %></h5>
+  <% end %>
+</div>

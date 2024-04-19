@@ -1,0 +1,17 @@
+defaults: &defaults
+  host: <%= ENV['CDN_HOST'] %>
+  region: <%= ENV['CDN_REGION'] %>
+  bucket: <%= ENV['CDN_BUCKET'] %>
+  aws_access_key_id: <%= ENV['CDN_ACCESS_KEY_ID'] %>
+  aws_secret_access_key: <%= ENV['CDN_SECRET_ACCESS_KEY'] %>
+  endpoint: <%= ENV['CDN_ENDPOINT'] %>
+  storage: <%= ENV['CDN_STORAGE'] %>
+
+development:
+  <<: *defaults
+
+test:
+  <<: *defaults
+
+production:
+  <<: *defaults

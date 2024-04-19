@@ -183,11 +183,19 @@ class BrandConfig < ActiveRecord::Base
 
       s3_uploader.upload_file(send(:"public_#{type}_path"))
       begin
-        File.delete(send(:"#{type}_file"))
+        File.delete(send(:"#{type}_file")) unless keep_local_brand_config_asset?
       rescue Errno::ENOENT
         # continue if something else deleted it in another process
       end
     end
+  end
+
+  def keep_local_brand_config_asset
+    @keep_local_brand_config_asset ||= Setting.find_by(name: 'keep_local_brand_config_asset')&.value
+  end
+
+  def keep_local_brand_config_asset?
+    keep_local_brand_config_asset.eql?('true')
   end
 
   def s3_uploader

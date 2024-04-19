@@ -1,0 +1,91 @@
+<%# <link rel="stylesheet" href="<%= asset_path('blueprint/css/blueprint.css') %>
+<%# <link rel="stylesheet" href="<%= asset_path('blueprint/blueprint.min.css') %>
+<!-- <link rel="stylesheet" href='http://localhost/blueprint/css/blueprint.css' > -->
+
+<link rel="stylesheet" href="<%= blueprint_css %>" >
+<!-- <link rel="stylesheet" href='http://localhost/blueprint-icons.min.css'> -->
+<link rel="stylesheet" href= "<%= blueprint_scoped_icons_and_fonts %>" >
+<link rel="stylesheet" href="<%= new_course_nav_overrides_css %>">
+
+<style>
+  /* .ic-sticky-frame{
+      overflow-x: hidden !important;
+   }
+   .ic-app-course-menu{
+      width: 205px !important;
+   }
+   .nav-label{
+      margin-left: 0.5rem !important;
+   }
+   .navigation{
+      width: 200px !important;
+   }
+
+   .icon-off-new-nav{
+      margin-left: auto;
+      padding-right: 5px;
+   }
+   .announcements-badge{
+      font-size: 12px !important;
+      padding: 0px !important;
+      margin-left: 5px !important;
+      font-weight: bold !important;
+   }*/
+</style>
+
+<div class="wrapper">
+   <div class="navigation">
+      <ul>
+         <% new_section_tabs.each do |tab| %>
+            <% if default_home_redirect?(tab[:en_nav_label], @context.id) %>
+               <li>
+                  <div class="navigation--item">
+                     <a href='<%= "#{tab[:a_tag][:href]}?default_home=false" %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                        <div class="nav-holder">
+                           <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                           <span class="nav-label" ><%= tab[:label] %></span>
+                        </div>
+                     </a>
+                  </div>
+               </li>
+            <% elsif tab[:en_nav_label] == 'Announcements' %>
+               <li>
+                  <div class="navigation--item">
+                     <a href='<%= tab[:a_tag][:href] %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                        <div class="nav-holder">
+                           <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                           <span class="nav-label"><%= tab[:label] %></span>
+                           <span class="nav-badge announcements-badge para--four"><%= new_ui_announcement_unread_count %></span>
+                        </div>
+                     </a>
+                  </div>
+               </li>
+            <% else %>
+               <li>
+                  <div class="navigation--item">
+                     <a href='<%= tab[:a_tag][:href] %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                        <div class="nav-holder">
+                           <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                           <span class="nav-label"><%= tab[:label] %></span>
+                           <% if tab[:is_hidden] %>
+                              <i class="icon-off icon-off-new-nav" aria-hidden="true"></i>
+                           <% end %>
+                        </div>
+                     </a>
+                  </div>
+               </li>
+            <% end %>
+         <% end %>
+         <li>
+            <div class="navigation--item">
+              <a href="<%= context_url(@context, :context_url, :view => 'notifications') %>" class= "<%= params[:view] == 'notifications' ? 'active' : '' %>">
+                <div class="nav-holder">
+                  <span class="new-nav-notification-settings-icon blueprint-icon demo-icon icon-announcements icon-2x"></span>
+                  <span class="nav-label"><%= course_nav_i18n('notification_settings') %></span>
+                </div>
+              </a>
+            </div>
+         </li>
+      </ul>
+   </div>
+ </div>

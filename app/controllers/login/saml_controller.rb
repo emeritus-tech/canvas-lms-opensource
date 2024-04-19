@@ -137,7 +137,8 @@ class Login::SamlController < ApplicationController
     if pseudonym && !pseudonym.suspended? && (user = pseudonym.login_assertions_for_user)
       # Successful login and we have a user
       @domain_root_account.pseudonyms.scoping do
-        PseudonymSession.create!(pseudonym, false)
+        remember_me = (mobile_device? && Setting.find_by(name: 'remember_me_on_mobile_device')&.value.eql?("true")) ? true : false
+        PseudonymSession.create!(pseudonym, remember_me)
       end
 
       if debugging

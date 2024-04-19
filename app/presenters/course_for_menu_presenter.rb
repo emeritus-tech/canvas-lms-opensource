@@ -63,7 +63,9 @@ class CourseForMenuPresenter
       image: course.image,
       color: course.elementary_enabled? ? course.course_color : nil,
       position: position.present? ? position.to_i : nil,
-      published: course.published?
+      published: course.published?,
+      sis_course_id: course.sis_course_id,
+      end_at: course.end_at
     }.tap do |hash|
       if @opts[:tabs]
         tabs = course.tabs_available(@user, {

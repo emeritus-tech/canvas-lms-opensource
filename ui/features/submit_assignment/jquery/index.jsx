@@ -338,6 +338,12 @@ $(document).ready(function () {
     showSubmissionContent()
   })
 
+  if(ENV.FEATURES.assignment_show_v2 == true){
+    console.log('AssignmentShowV2: window has fully loaded!');
+    $('#submit_assignment').show();
+    createSubmitAssignmentTabs();
+  }
+
   $('.switch_text_entry_submission_views').click(function (event) {
     event.preventDefault()
     RichContentEditor.callOnRCE($('#submit_online_text_entry_form textarea:first'), 'toggle')

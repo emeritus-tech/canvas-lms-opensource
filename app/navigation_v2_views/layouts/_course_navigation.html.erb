@@ -1,0 +1,126 @@
+<!-- <link rel="stylesheet" href="http://localhost/bp_modules/bp-nav.css"/> -->
+
+<div class="d-lg-flex canvas-bp-nav">
+  <div id="menu" class="nav-v2-wrapper">
+    <div class="menu-header desktop-menu d-none d-lg-flex">
+      <div class="logo" style="text-align: center;">
+         <% if @context.is_a?(Course) %>
+          <a href= "<%= account_school_logo_and_course_dashboard_url[1] %>" >
+            <img src="<%= account_school_logo_and_course_dashboard_url[0] %>" alt="logo" class='school-logo'>
+          </a>
+        <% end %>
+      </div>
+      <p class="header-title para--two m-b-0">
+        <%= @context.name %>
+      </p>
+    </div>
+
+    <div class="menu">
+      <div class="mobile-close d-lg-none" id="nav-v2-mobile-close-btn">
+        <div class="mobile-logo">
+          <span class="blueprint-icon icon-bp_1_close icon-1x"></span>
+        </div>
+      </div>
+      <ul class="course-nav-v2-upper-ul">
+         <% new_section_tabs.each do |tab| %>
+            <% if default_home_redirect?(tab[:en_nav_label], @context.id) %>
+               <li>
+                  <div class="menu--item">
+                     <a href='<%= "#{tab[:a_tag][:href]}?default_home=false" %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                        <div class="menu-highlight">
+                          <div class="bar"></div>
+                        </div>
+                        <div class="menu-holder">
+                           <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                           <span class="menu-label" ><%= tab[:label] %></span>
+                        </div>
+                     </a>
+                  </div>
+               </li>
+            <% elsif tab[:en_nav_label] == 'Announcements' %>
+               <li>
+                  <div class="menu--item">
+                     <a href='<%= tab[:a_tag][:href] %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                        <div class="menu-highlight">
+                          <div class="bar"></div>
+                        </div>
+                        <div class="menu-holder">
+                           <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                           <span class="menu-label"><%= tab[:label] %></span>
+                           <span class="nav-badge announcements-badge para--four"><%= new_ui_announcement_unread_count %></span>
+                        </div>
+                     </a>
+                  </div>
+               </li>
+            <% else %>
+               <li>
+                  <div class="menu--item">
+                     <a href='<%= tab[:a_tag][:href] %>' id="<%= tab[:a_tag][:id].to_s %>" aria-label="<%= tab[:a_tag]['aria-lable'].to_s %>" title="<%= tab[:a_tag][:title].to_s %>" tabindex="<%= tab[:a_tag][:tabindex].to_s %>" class= "<%= 'active' if tab[:acitve] %>" target="<%= tab[:a_tag][:target].to_s %>" >
+                        <div class="menu-highlight">
+                          <div class="bar"></div>
+                        </div>
+                        <div class="menu-holder">
+                           <span class="new-nav-<%= tab[:en_nav_label]&.downcase&.gsub(' ', '-') %>-icon blueprint-icon demo-icon <%= tab[:icon] %> icon-2x"></span>
+                           <span class="menu-label"><%= tab[:label] %></span>
+                           <% if tab[:is_hidden] %>
+                              <i class="icon-off icon-off-new-nav" aria-hidden="true"></i>
+                           <% end %>
+                        </div>
+                     </a>
+                  </div>
+               </li>
+            <% end %>
+         <% end %>
+         <li>
+            <div class="menu--item">
+              <a href="<%= context_url(@context, :context_url, :view => 'notifications') %>" class= "<%= params[:view] == 'notifications' ? 'active' : '' %>">
+                <div class="menu-highlight">
+                  <div class="bar"></div>
+                </div>
+                <div class="menu-holder">
+                  <span class="new-nav-notification-settings-icon blueprint-icon demo-icon icon-announcements icon-2x"></span>
+                 <span class="menu-label"><%= course_nav_i18n('notification_settings') %></span>
+                </div>
+              </a>
+            </div>
+         </li>
+      </ul>
+      <span><hr class="menu_seperater"></span>
+      <ul class="course-nav-v2-bottom-ul">
+        <li>
+          <div class="menu--item">
+            <a href="<%= em_user_account_path(@context.id, layout: 'nav_v2') %>" aria-label="<%= course_nav_i18n('account_and_more') %>" class="<%= request.path.include?('account') ? 'active' : ''%>">
+              <div class="menu-highlight">
+                <div class="bar"></div>
+              </div>
+              <div class="menu-holder">
+                <span>
+                  <img src="<%= @current_user.avatar_url %>" alt="user logo", class='user-profile-pic profile-pic'>
+                </span>
+                <span class="menu-label"><%= course_nav_i18n('account_and_more') %></span>
+                <% unread_count = @current_user.conversations.unread.count %>
+                <% if unread_count > 0 %>
+                  <span class="menu-badge para--four nav-badge"><%= unread_count %></span>
+                <% end %>
+              </div>
+            </a>
+          </div>
+        </li>
+        <li>
+          <% programs_link_target = mobile_device? ? nil : 'nav_v2_tile_tab'  %>
+          <div class="menu--item">
+            <a href="<%= em_user_programs_path(@current_user.id, layout: 'nav_v2') %>" aria-label="<%= course_nav_i18n('my_programs') %>" class="<%= request.path.include?('programs') ? 'active' : ''%>" target="<%= programs_link_target %>">
+              <div class="menu-highlight">
+                <div class="bar"></div>
+              </div>
+              <div class="menu-holder">
+                <span class="blueprint-icon icon-syllabus icon-2x"></span>
+                <span class="menu-label"><%= course_nav_i18n('my_programs') %></span>
+              </div>
+            </a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

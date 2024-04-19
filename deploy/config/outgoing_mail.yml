@@ -1,0 +1,34 @@
+development:
+  address: <%= ENV.fetch('SMTP_ADDRESS', "SMTP_ADDRESS") %>
+  port: <%= ENV.fetch('SMTP_PORT', "1025") %>
+  domain: <%= ENV.fetch('SMTP_DOMAIN', "canvas.docker") %>
+  outgoing_address: <%= ENV.fetch('SMTP_OUTGOING_ADDRESS', "canvas@canvas.docker") %>
+  default_name: <%= ENV.fetch('SMTP_DEFAULT_NAME', "Instructure Canvas") %>
+  user_name: <%= ENV.fetch('SMTP_USER', "smtp_user") %>
+  password: <%= ENV.fetch('SMTP_PASSWORD', "smtp_password") %>
+  authentication: "login"
+  enable_starttls_auto: true
+  reply_to_disabled: <%= ENV.fetch('REPLY_TO_DISABLED', true) %>
+
+test:
+  address: <%= ENV.fetch('SMTP_ADDRESS', "SMTP_ADDRESS") %>
+  port: <%= ENV.fetch('SMTP_PORT', "1025") %>
+  domain: <%= ENV.fetch('SMTP_DOMAIN', "canvas.docker") %>
+  outgoing_address: <%= ENV.fetch('SMTP_OUTGOING_ADDRESS', "canvas@canvas.docker") %>
+  default_name: <%= ENV.fetch('SMTP_DEFAULT_NAME', "Instructure Canvas") %>
+  user_name: <%= ENV.fetch('SMTP_USER', "smtp_user") %>
+  password: <%= ENV.fetch('SMTP_PASSWORD', "smtp_password") %>
+  authentication: "login"
+  enable_starttls_auto: true
+
+production:
+  address: <%= ENV.fetch('SMTP_ADDRESS', "SMTP_ADDRESS") %>
+  port: <%= ENV.fetch('SMTP_PORT', "1025") %>
+  domain: <%= ENV.fetch('SMTP_DOMAIN', "canvas.docker") %>
+  outgoing_address: <%= ENV.fetch('SMTP_OUTGOING_ADDRESS', "canvas@canvas.docker") %>
+  default_name: <%= ENV.fetch('SMTP_DEFAULT_NAME', "Instructure Canvas") %>
+  user_name: <%= ENV.fetch('SMTP_USER', "smtp_user") %>
+  password: <%= ENV.fetch('SMTP_PASSWORD', "smtp_password") %>
+  authentication: "login"
+  enable_starttls_auto: true
+  reply_to_disabled: <%= ENV.fetch('REPLY_TO_DISABLED', true) %>

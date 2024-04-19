@@ -42,16 +42,17 @@ class LoadAccount
 
   def call(env)
     self.class.check_schema_cache
-    domain_root_account = ::LoadAccount.default_domain_root_account
-    configure_for_root_account(domain_root_account)
+    host = Rack::Request.new(env).host
+    domain_root_account = ::LoadAccount.default_domain_root_account(host: host)
 
+    configure_for_root_account(domain_root_account)
     env["canvas.domain_root_account"] = domain_root_account
     @app.call(env)
   ensure
     clear_caches
   end
 
-  def self.default_domain_root_account
+  def self.default_domain_root_account(host: nil)
     Account.default
   end
 

@@ -340,6 +340,16 @@ class EnrollmentsApiController < ApplicationController
   }
 
   include Api::V1::User
+
+  def update_enrollment_metadata
+    # TODO - Remove post migration run
+    if params[:enrollment][:metadata] && Em::Metadatum.table_exists?
+      em_metadata = Em::Metadatum.find_or_initialize_by(context_type: 'Enrollment', context_id: @enrollment.id)
+      metadata = params[:enrollment][:metadata].permit!
+      em_metadata.update_metadata(metadata)
+    end
+  end
+
   # @API List enrollments
   # Depending on the URL given, return a paginated list of either (1) all of
   # the enrollments in a course, (2) all of the enrollments in a section or (3)
@@ -716,7 +726,8 @@ class EnrollmentsApiController < ApplicationController
       :start_at,
       :end_at,
       :self_enrolled,
-      :no_notify
+      :no_notify,
+      :metadata
     )
 
     SubmissionLifecycleManager.with_executing_user(@current_user) do
@@ -724,6 +735,7 @@ class EnrollmentsApiController < ApplicationController
     end
 
     if @enrollment.valid?
+      update_enrollment_metadata
       render(json: enrollment_json(@enrollment, @current_user, session))
     else
       render(json: @enrollment.errors, status: :bad_request)

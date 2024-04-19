@@ -1,0 +1,18 @@
+development:
+  storage: <%= ENV.fetch('UPLOAD_FILE_STORAGE', "local") %>
+  # the secure option in this file is deprecated, use the ssl option in domain.yml instead
+  # secure: false
+  path_prefix: <%= ENV.fetch('UPLOAD_FILE_STORAGE_PATH', "tmp/files") %>
+
+test:
+  storage: <%= ENV.fetch('UPLOAD_FILE_STORAGE', "local") %>
+  path_prefix: <%= ENV.fetch('UPLOAD_FILE_STORAGE_PATH', "tmp/files") %>
+
+production:
+  storage: <%= ENV.fetch('UPLOAD_FILE_STORAGE', "local") %>
+  path_prefix: <%= ENV.fetch('UPLOAD_FILE_STORAGE_PATH', "tmp/files") %>
+
+## amazon storage example. requires valid amazon_s3.yml
+#
+# production:
+#   storage: s3
